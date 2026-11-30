@@ -36,6 +36,26 @@ labgrid-aparcar-bananapi_bpi-r4-lite:
     match:
       ID_PATH: platform-xhci-hcd.0-usb-0:1.1.2:1.0
 
+## Switch 1 lan11 (LAN) and lan12 (WAN, PoE: powered over its WAN port)
+labgrid-aparcar-asus_rt-n14u:
+  wan:
+    cls: NetworkInterface
+    ifname: vlan112
+  NetworkService:
+    address: 192.168.1.1%vlan111
+    username: root
+  PDUDaemonPort:
+    host: localhost:16421
+    index: 12
+    pdu: labgrid-switch-1
+  TFTPProvider:
+    external: tftp://192.168.111.1/asus_rt-n14u/
+    internal: /srv/tftp/asus_rt-n14u/
+  USBSerialPort:
+    match:
+      ID_PATH: platform-xhci-hcd.0-usb-0:2.4:1.0
+    speed: 57600  ## Ralink U-Boot and kernel (mt7620n.dtsi console=ttyS0,57600)
+
 labgrid-aparcar-genexis_pulse-ex400:
   wan:
     cls: NetworkInterface

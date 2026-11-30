@@ -177,6 +177,7 @@ flowchart LR
   SW ---|"lan1 WAN ⚡ · lan2 LAN"| d1["OpenWrt One"]
   SW3 ---|"lan1 LAN · lan6 WAN ⚡"| d2["BPi-R4-Lite"]
   SW2 ---|"lan1 LAN ⚡ · lan2 WAN"| d3["Genexis Pulse EX400"]
+  SW ---|"lan11 LAN · lan12 WAN ⚡"| d19["ASUS RT-N14U"]
   SW2 ---|"lan3 LAN ⚡ · lan4 WAN"| d4["TL-WDR3600 v1"]
   SW2 ---|"lan5 LAN ⚡ · lan6 WAN"| d5["BPi-R4"]
   SW2 ---|"lan7 LAN ⚡"| d6["Raspberry Pi 4"]
@@ -245,6 +246,7 @@ flowchart LR
   B0 -->|1.3| b6["PL2303<br/>RIPE Atlas v5"]
 
   C0 -->|2.3| c5["CH9102 cdc_acm<br/>UniFi Cloud Gateway Fiber"]
+  X0 -->|"port 2: 2.4"| c8["serial adapter<br/>ASUS RT-N14U"]
 
   classDef mux fill:#eef,stroke:#669
   class b5,d1m mux
@@ -271,8 +273,9 @@ a labgrid place named `labgrid-aparcar-<device>`. LAN and WAN are
 | IgniteNet SS-W2-AC2600                       | 114 (lan14)  | –            | `platform-xhci-hcd.0-usb-0:1.1.4:1.0` | TFTP via `192.168.113.1` on 113 (lan13 ⚡)      |
 | Aruba AP-32x                                 | 116 (lan16)  | –            | `platform-xhci-hcd.0-usb-0:1.2:1.0`   | TFTP via `192.168.115.1` on 115 (lan15 ⚡)      |
 | WatchGuard Firebox M300 (power: strip outlet 1) | 117 (lan17) | 116 (lan16) | `platform-xhci-hcd.1-usb-0:1.1.2:1.0` | TFTP via `192.168.117.1`                       |
+| ASUS RT-N14U                                 | 111 (lan11)  | 112 (lan12 ⚡) | `platform-xhci-hcd.0-usb-0:2.4:1.0`   | TFTP via `192.168.111.1`                       |
 
-Free ports: `lan3`, `lan4`, `lan6`, `lan9`–`lan11`, `lan18`–`lan23`.
+Free ports: `lan3`, `lan4`, `lan6`, `lan9`, `lan10`, `lan18`–`lan23`.
 
 ### Switch 3 (`labgrid-switch-3`)
 
@@ -341,7 +344,7 @@ Notes:
   not saved) before TFTP. It stays in `maintenance:`: an
   official image would bridge the loops; only self-built kselftest images
   keep lan5–8 out of the bridge. All consoles run at the default 115200
-  baud.
+  baud, except the ASUS RT-N14U (57600, `speed` in its `USBSerialPort`).
 - **LAN access:** the `NetworkService` reaches each device at
   `192.168.1.1%vlan<LAN VLAN>` as `root`.
 - The devices the lab offers (its places' `device=` tags) come from the
