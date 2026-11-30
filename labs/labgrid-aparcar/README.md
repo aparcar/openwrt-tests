@@ -192,6 +192,7 @@ flowchart LR
   SW3 ---|"lan7 WAN · lan8 LAN ⚡"| d14["ASUS RT-N16"]
   SW3 ---|"lan2 LAN ⚡"| d15["o2 Box 6431"]
   SW ---|"lan7 LAN · lan8 WAN"| d16["UniFi Cloud Gateway Fiber<br/>power: strip outlet 3"]
+  SW ---|"lan13 WAN · lan14 LAN ⚡ (splitter)"| d20["Plasma Cloud PA2200"]
   SW ---|"lan16 WAN · lan17 LAN"| d18["WatchGuard Firebox M300<br/>power: strip outlet 1"]
 ```
 
@@ -238,7 +239,7 @@ flowchart LR
   D0 -->|1.4.3| d3a["PL2303<br/>ASUS RT-N16"]
   D0 -->|1.4.4| d4w["serial adapter<br/>WD My Book Live"]
 
-  B1 -->|1.1.1| b1["CP210x<br/>TL-WDR3600 v1"]
+  B1 -->|1.1.1| b1["CP210x<br/>Plasma Cloud PA2200"]
   B1 -->|1.1.2| b2["serial adapter<br/>WatchGuard Firebox M300"]
   B1 -->|1.1.3| b3["CP210x<br/>Genexis Pulse EX400"]
   B1 -->|1.1.4| b4["serial adapter<br/>ZyXEL GS1900-8HP B1"]
@@ -274,6 +275,7 @@ a labgrid place named `labgrid-aparcar-<device>`. LAN and WAN are
 | Aruba AP-32x                                 | 116 (lan16)  | –            | `platform-xhci-hcd.0-usb-0:1.2:1.0`   | TFTP via `192.168.115.1` on 115 (lan15 ⚡)      |
 | WatchGuard Firebox M300 (power: strip outlet 1) | 117 (lan17) | 116 (lan16) | `platform-xhci-hcd.1-usb-0:1.1.2:1.0` | TFTP via `192.168.117.1`                       |
 | ASUS RT-N14U                                 | 111 (lan11)  | 112 (lan12 ⚡) | `platform-xhci-hcd.0-usb-0:2.4:1.0`   | TFTP via `192.168.111.1`                       |
+| Plasma Cloud PA2200 (power: PoE splitter on lan14) | 114 (lan14 ⚡) | 113 (lan13) | `platform-xhci-hcd.1-usb-0:1.1.1:1.0` | TFTP via `192.168.114.1`                       |
 
 Free ports: `lan3`, `lan4`, `lan6`, `lan9`, `lan10`, `lan18`–`lan23`.
 

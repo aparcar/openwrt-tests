@@ -74,6 +74,32 @@ labgrid-aparcar-genexis_pulse-ex400:
     match:
       ID_PATH: platform-xhci-hcd.1-usb-0:1.1.3:1.0
 
+## Plasma Cloud PA2200: switch 1 lan14 (PoE splitter: 12 V barrel jack plus
+## the port labeled "LAN2" = OpenWrt ethernet1, LAN) and lan13 (labeled
+## "LAN1", the PoE input = OpenWrt ethernet2, WAN). The housing numbers the
+## ports the other way round from OpenWrt. Not powered over its own PoE
+## input: with the console's GND attached, PoE there doesn't boot. Its
+## console is the WDR3600's former adapter.
+labgrid-aparcar-plasmacloud_pa2200:
+  wan:
+    cls: NetworkInterface
+    ifname: vlan113
+  NetworkService:
+    address: 192.168.1.1%vlan114
+    username: root
+  PDUDaemonPort:
+    host: localhost:16421
+    index: 14
+    pdu: labgrid-switch-1
+  TFTPProvider:
+    external: tftp://192.168.114.1/plasmacloud_pa2200/
+    internal: /srv/tftp/plasmacloud_pa2200/
+  USBSerialPort:
+    match:
+      ID_PATH: platform-xhci-hcd.1-usb-0:1.1.1:1.0
+
+## FIXME: not wired. Its console (the ID_PATH below) now belongs to the
+## Plasma Cloud PA2200; give it a free port before adding it to lab.yaml.
 labgrid-aparcar-tplink_tl-wdr3600-v1:
   wan:
     cls: NetworkInterface

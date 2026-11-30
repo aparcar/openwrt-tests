@@ -1,0 +1,50 @@
+openwrt:
+  name: Plasma Cloud PA2200
+  target: ipq40xx-generic
+  profile: plasmacloud_pa2200
+targets:
+  main:
+    features:
+      - wan_port
+      - wifi-2g
+      - wifi-5g
+    resources:
+      RemotePlace:
+        name: !template "$LG_PLACE"
+    drivers:
+      PDUDaemonDriver: {}
+      TFTPProviderDriver: {}
+      SerialDriver:
+        txdelay: 0.01
+      UBootDriver:
+        # bootdelay is 0: U-Boot only stops if a key is already waiting at
+        # "Hit any key to stop autoboot", so send it once the switch is up
+        autoboot: "ipq40xx_ess_sw_init done"
+        prompt: '\(IPQ40xx\) # '
+        # bootargs, fdt_high and addresses as documented for the RAM boot of
+        # the OpenMesh A62 (same vendor U-Boot, OpenWrt commit 0b20490207)
+        # unpacking the 29 MB LZMA initramfs kernel takes longer than the
+        # default 30 s (TODO: measure and lower)
+        boot_timeout: 300
+        init_commands:
+          # mtdparts is required: the DTS takes its flash partitions (and so the
+          # ART MAC addresses the switch ports wait for) from the bootloader
+          - setenv bootargs 'loglevel=8 earlycon=msm_serial_dm,0x78af000 console=ttyMSM0,115200 mtdparts=spi0.0:256k(0:SBL1),128k(0:MIBIB),384k(0:QSEE),64k(0:CDT),64k(0:DDRPARAMS),64k(0:APPSBLENV),512k(0:APPSBL),64k(0:ART),64k(0:custom),64k(0:KEYS),15552k(inactive),15552k(inactive2)'
+          - setenv fdt_high 0x85000000
+          - tftpboot 0x84000000 $bootfile
+        boot_command: bootm 0x84000000
+      ShellDriver:
+        prompt: 'root@[\w()]+:[^ ]+ '
+        login_prompt: Please press Enter to activate this console.
+        await_login_timeout: 15
+        login_timeout: 120
+        post_login_settle_time: 5
+        username: root
+      UBootTFTPStrategy: {}
+      SSHDriver:
+        connection_timeout: 120.0
+        explicit_scp_mode: True
+images:
+  root: !template $LG_IMAGE
+imports:
+  - ../strategies/tftpstrategy.py
