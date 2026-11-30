@@ -93,6 +93,7 @@ the switch does.
   only: no published image yet, so its healthcheck fails and CI schedules
   nothing on it). Index 2 powers the ZyXEL GS1900-8HP B1
   (`zyxel_gs1900-8hp-b1`, in maintenance: kselftest loops, see below).
+  Index 1 powers the WatchGuard Firebox M300 (`watchguard_firebox-m300`).
 - Authentication must stay disabled on the strip (`shelly_gen2` doesn't
   support it), and it needs a fixed address (DHCP reservation).
 
@@ -190,6 +191,7 @@ flowchart LR
   SW3 ---|"lan7 WAN · lan8 LAN ⚡"| d14["ASUS RT-N16"]
   SW3 ---|"lan2 LAN ⚡"| d15["o2 Box 6431"]
   SW ---|"lan7 LAN · lan8 WAN"| d16["UniFi Cloud Gateway Fiber<br/>power: strip outlet 3"]
+  SW ---|"lan16 WAN · lan17 LAN"| d18["WatchGuard Firebox M300<br/>power: strip outlet 1"]
 ```
 
 ### USB (serial consoles and SD-Muxes)
@@ -225,7 +227,6 @@ flowchart LR
   A1 -->|1.1.3| a7["CH340<br/>Enterasys WS-AP3710i"]
   A1 -->|1.1.4| a8["CH340<br/>IgniteNet SS-W2-AC2600"]
   A0 -->|1.2| a3["CH340<br/>Aruba AP-32x"]
-  A0 -->|1.3| a4["CH340<br/>ZyXEL GS1900-8HP B1"]
   A0 -->|1.4| D0["Hub D (switch 3 devices)"]
   D0 -->|1.4.1| D1["1.4.1"]
   D1 -->|1.4.1.1.1| d1m["USB-SD-Mux<br/>Raspberry Pi 3B SD"]
@@ -237,9 +238,9 @@ flowchart LR
   D0 -->|1.4.4| d4w["serial adapter<br/>WD My Book Live"]
 
   B1 -->|1.1.1| b1["CP210x<br/>TL-WDR3600 v1"]
-  B1 -->|1.1.2| b2["CP210x<br/>BPi-R4"]
+  B1 -->|1.1.2| b2["serial adapter<br/>WatchGuard Firebox M300"]
   B1 -->|1.1.3| b3["CP210x<br/>Genexis Pulse EX400"]
-  B1 -->|1.1.4| b4["CP210x<br/>Raspberry Pi 4"]
+  B1 -->|1.1.4| b4["serial adapter<br/>ZyXEL GS1900-8HP B1"]
   B0 -->|1.2| b5["USB-SD-Mux<br/>Raspberry Pi 4 SD"]
   B0 -->|1.3| b6["PL2303<br/>RIPE Atlas v5"]
 
@@ -264,13 +265,14 @@ a labgrid place named `labgrid-aparcar-<device>`. LAN and WAN are
 | Device                                       | LAN          | WAN          | Serial `ID_PATH`                      | Firmware delivery                              |
 | -------------------------------------------- | ------------ | ------------ | ------------------------------------- | ---------------------------------------------- |
 | OpenWrt One                                  | 102 (lan2)   | 101 (lan1 ⚡) | `platform-xhci-hcd.0-usb-0:1.1.1:1.0` | TFTP via `192.168.102.1`                       |
-| ZyXEL GS1900-8HP B1 (power: strip outlet 2)  | 105 (lan5)   | –            | `platform-xhci-hcd.0-usb-0:1.3:1.0`   | TFTP via `192.168.105.1` (maintenance)         |
+| ZyXEL GS1900-8HP B1 (power: strip outlet 2)  | 105 (lan5)   | –            | `platform-xhci-hcd.1-usb-0:1.1.4:1.0` | TFTP via `192.168.105.1` (maintenance)         |
 | UniFi Cloud Gateway Fiber (power: strip outlet 3) | 107 (lan7) | 108 (lan8) | `platform-xhci-hcd.1-usb-0:2.3:1.0`   | TFTP via `192.168.107.1` (bring-up only)       |
 | Enterasys WS-AP3710i                         | 112 (lan12 ⚡) | –          | `platform-xhci-hcd.0-usb-0:1.1.3:1.0` | TFTP via `192.168.112.1`                       |
 | IgniteNet SS-W2-AC2600                       | 114 (lan14)  | –            | `platform-xhci-hcd.0-usb-0:1.1.4:1.0` | TFTP via `192.168.113.1` on 113 (lan13 ⚡)      |
 | Aruba AP-32x                                 | 116 (lan16)  | –            | `platform-xhci-hcd.0-usb-0:1.2:1.0`   | TFTP via `192.168.115.1` on 115 (lan15 ⚡)      |
+| WatchGuard Firebox M300 (power: strip outlet 1) | 117 (lan17) | 116 (lan16) | `platform-xhci-hcd.1-usb-0:1.1.2:1.0` | TFTP via `192.168.117.1`                       |
 
-Free ports: `lan3`, `lan4`, `lan6`, `lan9`–`lan11`, `lan17`–`lan23`.
+Free ports: `lan3`, `lan4`, `lan6`, `lan9`–`lan11`, `lan18`–`lan23`.
 
 ### Switch 3 (`labgrid-switch-3`)
 

@@ -1,0 +1,46 @@
+openwrt:
+  name: WatchGuard Firebox M300
+  target: qoriq-generic
+  profile: watchguard_firebox-m300
+targets:
+  main:
+    features:
+      - wan_port
+    resources:
+      RemotePlace:
+        name: !template "$LG_PLACE"
+    drivers:
+      PDUDaemonDriver: {}
+      TFTPProviderDriver: {}
+      SerialDriver:
+        txdelay: 0.01
+      ShellDriver:
+        prompt: 'root@[\w()]+:[^ ]+ '
+        login_prompt: Please press Enter to activate this console.
+        await_login_timeout: 15
+        login_timeout: 120
+        post_login_settle_time: 5
+        username: root
+      UBootDriver:
+        # The WatchGuard boot menu can't be interrupted to a shell: its
+        # countdown (or Enter) boots SYSA, which fails without an SD card and
+        # drops to the prompt
+        autoboot: "ERROR: can't get kernel image!"
+        prompt: "MB-M300 => "
+        init_commands:
+          # same args as the wgBootSysA env OpenWrt installs, minus the SD rootfs
+          - setenv bootargs console=ttyS0,115200 fsl_dpaa_fman.fsl_fm_max_frm=1530
+          # front port 1 (eth1, OpenWrt's LAN) is DTSEC1; port 0 (WAN) is
+          # DTSEC10, U-Boot's default DTSEC3 feeds the switch ports 3-7
+          - setenv ethact FM1@DTSEC1
+          - tftpboot 0x20000000 $bootfile
+        # the initramfs is a FIT uImage (kernel + dtb)
+        boot_command: bootm 0x20000000
+      UBootTFTPStrategy: {}
+      SSHDriver:
+        connection_timeout: 120.0
+        explicit_scp_mode: True
+images:
+  root: !template $LG_IMAGE
+imports:
+  - ../strategies/tftpstrategy.py
