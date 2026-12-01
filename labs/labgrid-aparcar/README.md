@@ -176,11 +176,11 @@ flowchart LR
 
   SW ---|"lan1 WAN ⚡ · lan2 LAN"| d1["OpenWrt One"]
   SW3 ---|"lan1 LAN · lan6 WAN ⚡"| d2["BPi-R4-Lite"]
-  SW2 ---|"lan1 LAN ⚡ · lan2 WAN"| d3["Genexis Pulse EX400"]
+  SW ---|"lan9 WAN ⚡ · lan10 LAN"| d3["Genexis Pulse EX400"]
   SW ---|"lan11 LAN · lan12 WAN ⚡"| d19["ASUS RT-N14U"]
   SW2 ---|"lan3 LAN ⚡ · lan4 WAN"| d4["TL-WDR3600 v1"]
   SW2 ---|"lan5 LAN ⚡ · lan6 WAN"| d5["BPi-R4"]
-  SW2 ---|"lan7 LAN ⚡"| d6["Raspberry Pi 4"]
+  SW ---|"lan21 LAN ⚡"| d6["Raspberry Pi 4"]
   SW ---|"lan12 LAN ⚡"| d7["Enterasys WS-AP3710i"]
   SW ---|"lan13 TFTP ⚡ · lan14 LAN"| d8["IgniteNet SS-W2-AC2600"]
   SW ---|"lan15 TFTP ⚡ · lan16 LAN"| d9["Aruba AP-32x"]
@@ -227,7 +227,7 @@ flowchart LR
 
   A1 -->|1.1.1| a1["LGT8F328P cdc_acm<br/>OpenWrt One"]
   A1 -->|1.1.3| a7["CH340<br/>Enterasys WS-AP3710i"]
-  A1 -->|1.1.4| a8["CH340<br/>IgniteNet SS-W2-AC2600"]
+  A1 -->|1.1.4| a8["serial adapter<br/>Genexis Pulse EX400"]
   A0 -->|1.2| a3["CH340<br/>Aruba AP-32x"]
   A0 -->|1.4| D0["Hub D (switch 3 devices)"]
   D0 -->|1.4.1| D1["1.4.1"]
@@ -241,16 +241,16 @@ flowchart LR
 
   B1 -->|1.1.1| b1["CP210x<br/>Plasma Cloud PA2200"]
   B1 -->|1.1.2| b2["serial adapter<br/>WatchGuard Firebox M300"]
-  B1 -->|1.1.3| b3["CP210x<br/>Genexis Pulse EX400"]
   B1 -->|1.1.4| b4["serial adapter<br/>ZyXEL GS1900-8HP B1"]
-  B0 -->|1.2| b5["USB-SD-Mux<br/>Raspberry Pi 4 SD"]
   B0 -->|1.3| b6["PL2303<br/>RIPE Atlas v5"]
 
   C0 -->|2.3| c5["CH9102 cdc_acm<br/>UniFi Cloud Gateway Fiber"]
+  X0 -->|"port 2: 2.1.3.1"| c6["USB-SD-Mux<br/>Raspberry Pi 4 SD"]
+  X0 -->|"port 2: 2.1.4"| c7["CP2102<br/>Raspberry Pi 4"]
   X0 -->|"port 2: 2.4"| c8["serial adapter<br/>ASUS RT-N14U"]
 
   classDef mux fill:#eef,stroke:#669
-  class b5,d1m mux
+  class c6,d1m mux
 ```
 
 The USB-SD-Mux shows up as a `0424:2640` hub with a `0424:4041` card reader on
@@ -274,10 +274,12 @@ a labgrid place named `labgrid-aparcar-<device>`. LAN and WAN are
 | IgniteNet SS-W2-AC2600                       | 114 (lan14)  | –            | `platform-xhci-hcd.0-usb-0:1.1.4:1.0` | TFTP via `192.168.113.1` on 113 (lan13 ⚡)      |
 | Aruba AP-32x                                 | 116 (lan16)  | –            | `platform-xhci-hcd.0-usb-0:1.2:1.0`   | TFTP via `192.168.115.1` on 115 (lan15 ⚡)      |
 | WatchGuard Firebox M300 (power: strip outlet 1) | 117 (lan17) | 116 (lan16) | `platform-xhci-hcd.1-usb-0:1.1.2:1.0` | TFTP via `192.168.117.1`                       |
+| Raspberry Pi 4                               | 121 (lan21 ⚡) | –          | `platform-xhci-hcd.0-usb-0:2.1.4:1.0` | SD-Mux (`USBSDMuxDevice`)                      |
+| Genexis Pulse EX400                          | 110 (lan10)  | 109 (lan9 ⚡) | `platform-xhci-hcd.0-usb-0:1.1.4:1.0` | TFTP via `192.168.110.1`                       |
 | ASUS RT-N14U                                 | 111 (lan11)  | 112 (lan12 ⚡) | `platform-xhci-hcd.0-usb-0:2.4:1.0`   | TFTP via `192.168.111.1`                       |
 | Plasma Cloud PA2200 (power: PoE splitter on lan14) | 114 (lan14 ⚡) | 113 (lan13) | `platform-xhci-hcd.1-usb-0:1.1.1:1.0` | TFTP via `192.168.114.1`                       |
 
-Free ports: `lan3`, `lan4`, `lan6`, `lan9`, `lan10`, `lan18`–`lan23`.
+Free ports: `lan3`, `lan4`, `lan6`, `lan18`–`lan20`, `lan22`, `lan23`.
 
 ### Switch 3 (`labgrid-switch-3`)
 
@@ -312,10 +314,8 @@ each port's on/off state across a reboot of the switch.
 
 | Device                | LAN          | WAN        | Serial `ID_PATH`                      | Firmware delivery         |
 | --------------------- | ------------ | ---------- | ------------------------------------- | ------------------------- |
-| Genexis Pulse EX400   | 125 (lan1 ⚡) | 126 (lan2) | `platform-xhci-hcd.1-usb-0:1.1.3:1.0` | TFTP via `192.168.125.1`  |
 | TP-Link TL-WDR3600 v1 | 127 (lan3 ⚡) | 128 (lan4) | `platform-xhci-hcd.1-usb-0:1.1.1:1.0` | TFTP via `192.168.127.1`  |
 | BananaPi BPi-R4       | 129 (lan5 ⚡) | 130 (lan6) | `platform-xhci-hcd.1-usb-0:1.1.2:1.0` | TFTP via `192.168.129.1`  |
-| Raspberry Pi 4        | 131 (lan7 ⚡) | –          | `platform-xhci-hcd.1-usb-0:1.1.4:1.0` | SD-Mux (`USBSDMuxDevice`) |
 | RIPE Atlas v5         | 132 (lan8 ⚡) | –          | `platform-xhci-hcd.1-usb-0:1.3:1.0`   | TFTP via `192.168.132.1`  |
 
 No free ports.
