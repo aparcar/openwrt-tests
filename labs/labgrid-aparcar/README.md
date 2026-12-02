@@ -183,7 +183,7 @@ flowchart LR
   SW ---|"lan21 LAN ⚡"| d6["Raspberry Pi 4"]
   SW ---|"lan12 LAN ⚡"| d7["Enterasys WS-AP3710i"]
   SW ---|"lan13 TFTP ⚡ · lan14 LAN"| d8["IgniteNet SS-W2-AC2600"]
-  SW ---|"lan15 TFTP ⚡ · lan16 LAN"| d9["Aruba AP-32x"]
+  SW ---|"lan22 LAN ⚡"| d9["Aruba AP-32x"]
   SW3 ---|"lan9 LAN ⚡"| d10["Raspberry Pi 3B"]
   SW3 ---|"lan10 LAN ⚡"| d17["WD My Book Live"]
   SW ---|"lan5 LAN"| d11["ZyXEL GS1900-8HP B1 (lan1)<br/>power: strip outlet 2"]
@@ -193,7 +193,8 @@ flowchart LR
   SW3 ---|"lan2 LAN ⚡"| d15["o2 Box 6431"]
   SW ---|"lan7 LAN · lan8 WAN"| d16["UniFi Cloud Gateway Fiber<br/>power: strip outlet 3"]
   SW ---|"lan13 WAN · lan14 LAN ⚡ (splitter)"| d20["Plasma Cloud PA2200"]
-  SW ---|"lan16 WAN · lan17 LAN"| d18["WatchGuard Firebox M300<br/>power: strip outlet 1"]
+  SW ---|"lan17 LAN · lan18 WAN"| d18["WatchGuard Firebox M300<br/>power: strip outlet 1"]
+  SW ---|"lan15 WAN · lan16 LAN ⚡ (splitter)"| d21["UniFi Security Gateway"]
 ```
 
 ### USB (serial consoles and SD-Muxes)
@@ -228,7 +229,7 @@ flowchart LR
   A1 -->|1.1.1| a1["LGT8F328P cdc_acm<br/>OpenWrt One"]
   A1 -->|1.1.3| a7["CH340<br/>Enterasys WS-AP3710i"]
   A1 -->|1.1.4| a8["serial adapter<br/>Genexis Pulse EX400"]
-  A0 -->|1.2| a3["CH340<br/>Aruba AP-32x"]
+  A0 -->|1.2| a3["CH340<br/>UniFi Security Gateway"]
   A0 -->|1.4| D0["Hub D (switch 3 devices)"]
   D0 -->|1.4.1| D1["1.4.1"]
   D1 -->|1.4.1.1.1| d1m["USB-SD-Mux<br/>Raspberry Pi 3B SD"]
@@ -242,7 +243,7 @@ flowchart LR
   B1 -->|1.1.1| b1["CP210x<br/>Plasma Cloud PA2200"]
   B1 -->|1.1.2| b2["serial adapter<br/>WatchGuard Firebox M300"]
   B1 -->|1.1.4| b4["serial adapter<br/>ZyXEL GS1900-8HP B1"]
-  B0 -->|1.3| b6["PL2303<br/>RIPE Atlas v5"]
+  B0 -->|1.3| b6["CH340<br/>Aruba AP-32x"]
 
   C0 -->|2.3| c5["CH9102 cdc_acm<br/>UniFi Cloud Gateway Fiber"]
   X0 -->|"port 2: 2.1.3.1"| c6["USB-SD-Mux<br/>Raspberry Pi 4 SD"]
@@ -272,14 +273,15 @@ a labgrid place named `labgrid-aparcar-<device>`. LAN and WAN are
 | UniFi Cloud Gateway Fiber (power: strip outlet 3) | 107 (lan7) | 108 (lan8) | `platform-xhci-hcd.1-usb-0:2.3:1.0`   | TFTP via `192.168.107.1` (bring-up only)       |
 | Enterasys WS-AP3710i                         | 112 (lan12 ⚡) | –          | `platform-xhci-hcd.0-usb-0:1.1.3:1.0` | TFTP via `192.168.112.1`                       |
 | IgniteNet SS-W2-AC2600                       | 114 (lan14)  | –            | `platform-xhci-hcd.0-usb-0:1.1.4:1.0` | TFTP via `192.168.113.1` on 113 (lan13 ⚡)      |
-| Aruba AP-32x                                 | 116 (lan16)  | –            | `platform-xhci-hcd.0-usb-0:1.2:1.0`   | TFTP via `192.168.115.1` on 115 (lan15 ⚡)      |
-| WatchGuard Firebox M300 (power: strip outlet 1) | 117 (lan17) | 116 (lan16) | `platform-xhci-hcd.1-usb-0:1.1.2:1.0` | TFTP via `192.168.117.1`                       |
+| Aruba AP-32x                                 | 122 (lan22 ⚡) | –          | `platform-xhci-hcd.1-usb-0:1.3:1.0`   | TFTP via `192.168.122.1`                       |
+| WatchGuard Firebox M300 (power: strip outlet 1) | 117 (lan17) | 118 (lan18) | `platform-xhci-hcd.1-usb-0:1.1.2:1.0` | TFTP via `192.168.117.1`                       |
+| UniFi Security Gateway (power: PoE splitter on lan16) | 116 (lan16 ⚡) | 115 (lan15) | `platform-xhci-hcd.0-usb-0:1.2:1.0`   | TFTP via `192.168.116.1`                       |
 | Raspberry Pi 4                               | 121 (lan21 ⚡) | –          | `platform-xhci-hcd.0-usb-0:2.1.4:1.0` | SD-Mux (`USBSDMuxDevice`)                      |
 | Genexis Pulse EX400                          | 110 (lan10)  | 109 (lan9 ⚡) | `platform-xhci-hcd.0-usb-0:1.1.4:1.0` | TFTP via `192.168.110.1`                       |
 | ASUS RT-N14U                                 | 111 (lan11)  | 112 (lan12 ⚡) | `platform-xhci-hcd.0-usb-0:2.4:1.0`   | TFTP via `192.168.111.1`                       |
 | Plasma Cloud PA2200 (power: PoE splitter on lan14) | 114 (lan14 ⚡) | 113 (lan13) | `platform-xhci-hcd.1-usb-0:1.1.1:1.0` | TFTP via `192.168.114.1`                       |
 
-Free ports: `lan3`, `lan4`, `lan6`, `lan18`–`lan20`, `lan22`, `lan23`.
+Free ports: `lan3`, `lan4`, `lan6`, `lan19`, `lan20`.
 
 ### Switch 3 (`labgrid-switch-3`)
 
