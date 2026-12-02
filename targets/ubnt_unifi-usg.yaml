@@ -1,0 +1,46 @@
+openwrt:
+  name: Ubiquiti UniFi Security Gateway
+  target: octeon-generic
+  profile: ubnt_unifi-usg
+targets:
+  main:
+    features:
+      - wan_port
+    resources:
+      RemotePlace:
+        name: !template "$LG_PLACE"
+    drivers:
+      PDUDaemonDriver: {}
+      TFTPProviderDriver: {}
+      SerialDriver:
+        txdelay: 0.01
+      ShellDriver:
+        prompt: 'root@[\w()]+:[^ ]+ '
+        login_prompt: Please press Enter to activate this console.
+        await_login_timeout: 15
+        login_timeout: 120
+        post_login_settle_time: 5
+        username: root
+      # U-Boot 1.1.1 has no hush shell, so no "$?" for UBootDriver
+      SmallUBootDriver:
+        prompt: 'Octeon ubnt_e120# '
+        # bootdelay is 0 and there is no "stop autoboot" line: U-Boot only
+        # stops if a key is already waiting when the USB scan is done. So the
+        # key (a newline) is sent as soon as the network devices are listed.
+        boot_expression: "octeth0"
+        boot_secret: ""
+        init_commands:
+          # octeth0 is the WAN port; the lab's TFTP server is on LAN 1 (eth1)
+          - setenv ethact octeth1
+          # the simple parser only expands $(var), not $var
+          - tftpboot $(loadaddr) $(bootfile)
+        # the initramfs kernel is an ELF with the device tree appended
+        boot_command: bootoctlinux $(loadaddr) coremask=0x3
+      UBootTFTPStrategy: {}
+      SSHDriver:
+        connection_timeout: 120.0
+        explicit_scp_mode: True
+images:
+  root: !template $LG_IMAGE
+imports:
+  - ../strategies/tftpstrategy.py
