@@ -35,12 +35,16 @@ other labs) because DUT VLAN 128 needs `192.168.128.0/24` on the exporter.
 - **IP:** `172.20.0.2`
 - **DUT ports:** `lan1`–`lan23`, VLAN 101–123. `lan24` is the uplink of
   switch 3.
+- **Rack:** one rack with only the devices on this switch, each in a printed
+  10" holder.
 
 ### Switch 2 (PDU)
 
 - **Model:** Plasma Cloud PSX10 (PoE, running OpenWrt)
 - **IP:** `172.20.0.6`
 - **DUT ports:** `lan1`–`lan8`, VLAN 125–132. `lan9`/`lan10` are SFP+.
+- **Use:** external devices powered only over PoE (access points and the
+  like).
 
 ### Switch 3 (PDU)
 
@@ -154,8 +158,8 @@ Every DUT gets two switch ports, each untagged in its own VLAN:
 Switch 1 port `lanN` is VLAN `100+N`, switch 2 port `lanN` is VLAN `124+N`,
 switch 3 port `lanN` is VLAN `132+N`.
 ⚡ marks the PoE port that pdudaemon toggles (`PDUDaemonPort.index`, on the
-switch named in `PDUDaemonPort.pdu`). The IgniteNet and the Aruba fetch
-firmware over their second port (VLAN 113 and 115).
+switch named in `PDUDaemonPort.pdu`). Devices still moving in the
+restructure (see "Moving" below) are left out.
 
 ```mermaid
 flowchart LR
@@ -174,88 +178,64 @@ flowchart LR
   SW2 ---|lan9| U
   SW3 ---|lan24| U
 
-  SW ---|"lan1 WAN ⚡ · lan2 LAN"| d1["OpenWrt One"]
-  SW3 ---|"lan1 LAN · lan6 WAN ⚡"| d2["BPi-R4-Lite"]
-  SW ---|"lan9 WAN ⚡ · lan10 LAN"| d3["Genexis Pulse EX400"]
-  SW ---|"lan11 LAN · lan12 WAN ⚡"| d19["ASUS RT-N14U"]
-  SW2 ---|"lan3 LAN ⚡ · lan4 WAN"| d4["TL-WDR3600 v1"]
-  SW2 ---|"lan5 LAN ⚡ · lan6 WAN"| d5["BPi-R4"]
-  SW ---|"lan21 LAN ⚡"| d6["Raspberry Pi 4"]
-  SW ---|"lan12 LAN ⚡"| d7["Enterasys WS-AP3710i"]
-  SW ---|"lan13 TFTP ⚡ · lan14 LAN"| d8["IgniteNet SS-W2-AC2600"]
-  SW ---|"lan22 LAN ⚡"| d9["Aruba AP-32x"]
-  SW3 ---|"lan9 LAN ⚡"| d10["Raspberry Pi 3B"]
-  SW3 ---|"lan10 LAN ⚡"| d17["WD My Book Live"]
-  SW ---|"lan5 LAN"| d11["ZyXEL GS1900-8HP B1 (lan1)<br/>power: strip outlet 2"]
-  SW3 ---|"lan3 WAN · lan4 LAN ⚡"| d12["VisionFive2"]
-  SW2 ---|"lan8 LAN ⚡"| d13["RIPE Atlas v5"]
-  SW3 ---|"lan7 WAN · lan8 LAN ⚡"| d14["ASUS RT-N16"]
-  SW3 ---|"lan2 LAN ⚡"| d15["o2 Box 6431"]
-  SW ---|"lan7 LAN · lan8 WAN"| d16["UniFi Cloud Gateway Fiber<br/>power: strip outlet 3"]
-  SW ---|"lan13 WAN · lan14 LAN ⚡ (splitter)"| d20["Plasma Cloud PA2200"]
-  SW ---|"lan17 LAN · lan18 WAN"| d18["WatchGuard Firebox M300<br/>power: strip outlet 1"]
-  SW ---|"lan15 WAN · lan16 LAN ⚡ (splitter)"| d21["UniFi Security Gateway"]
+  SW ---|"lan1 LAN ⚡"| d1["Raspberry Pi 3B"]
+  SW ---|"lan2 LAN ⚡"| d2["Raspberry Pi 4"]
+  SW ---|"lan3 WAN ⚡ · lan4 LAN"| d3["ASUS RT-N14U"]
+  SW ---|"lan5 WAN ⚡ · lan6 LAN"| d4["Genexis Pulse EX400"]
+  SW ---|"lan7 WAN ⚡ · lan8 LAN"| d5["UniFi Security Gateway"]
+  SW ---|"lan9 WAN ⚡ · lan10 LAN"| d6["8devices Mango-DVK"]
+  SW ---|"lan11 WAN ⚡ · lan12 LAN"| d7["8devices Habanero DVK"]
+  SW ---|"lan13 WAN · lan14 LAN ⚡"| d8["BPi-R4"]
+  SW ---|"lan15 LAN ⚡"| d9["Plasma Cloud PA2200"]
+  SW ---|"lan16 LAN ⚡ (splitter)"| d10["WD My Book Live"]
+  SW ---|"lan17 WAN ⚡ · lan18 LAN"| d11["BPi-R4-Lite"]
+  SW ---|"lan19 WAN · lan20 LAN ⚡"| d12["OpenWrt One"]
+  SW ---|"lan21 WAN ⚡ · lan22 LAN"| d13["BPi-R64"]
+  SW3 ---|"lan3 WAN · lan4 LAN ⚡"| d15["VisionFive2"]
+  SW3 ---|"lan7 WAN · lan8 LAN ⚡"| d16["ASUS RT-N16"]
+  SW3 ---|"lan2 LAN ⚡"| d17["o2 Box 6431"]
+  SW2 ---|"lan8 LAN ⚡"| d18["RIPE Atlas v5"]
 ```
 
 ### USB (serial consoles and SD-Muxes)
 
-Three 7-port hubs, plus hub D on hub A port 1.4 for the devices on switch 3.
-Hubs A–C are two cascaded 4-port hub chips each, with the inner chip on port
-1. The labels are the `ID_PATH` port numbers (from `lsusb -tv`). Free ports:
-hub A `1.1.2`; hub B `1.4`; hub C `2.1.1`–`2.1.4`, `2.2`, `2.4`. Hub D is
-full (the devices that moved to switch 3 came with their adapters).
+Three hubs, each two cascaded 4-port hub chips with the inner chip on port
+1. The labels are the `ID_PATH` port numbers (from `lsusb -t`). Most
+consoles are CH340 (`1a86`) cdc_acm adapters; the OpenWrt One and the
+BPi-R4-Lite have their own LGT8F328P cdc_acm console, the USG a PL2303.
 
 ```mermaid
 flowchart LR
   subgraph EXP["Exporter (Raspberry Pi 5)"]
-    X0["xhci-hcd.0<br/>bus 1 USB2 · bus 2 USB3 (unused)"]
-    X1["xhci-hcd.1<br/>bus 3 USB2 · bus 4 USB3"]
+    X0["xhci-hcd.0<br/>bus 1 USB2"]
+    X1["xhci-hcd.1<br/>bus 3 USB2"]
   end
 
-  subgraph HUBA["Hub A: 7-port USB2 (2× Huasheng 214b:7250)"]
-    A0["1"] --> A1["1.1"]
-  end
-  subgraph HUBB["Hub B: 7-port USB3 (2× Genesys 05e3:0610/0626)"]
-    B0["1"] --> B1["1.1"]
-  end
-  subgraph HUBC["Hub C: 7-port USB2 (2× Huasheng 214b:7250)"]
-    C0["2"] --> C1["2.1"]
-  end
+  X0 -->|"1.1.1"| a1["Raspberry Pi 3B"]
+  X0 -->|"1.1.2"| a2["Raspberry Pi 4"]
+  X0 -->|"1.1.3"| a3["OpenWrt One"]
+  X0 -->|"1.1.4"| a4["BPi-R4"]
+  X0 -->|"1.2"| a5["Plasma Cloud PA2200"]
+  X0 -->|"1.3"| a6["8devices Mango-DVK"]
+  X0 -->|"2.1.1.1"| m1["USB-SD-Mux<br/>Raspberry Pi 3B SD"]
+  X0 -->|"2.1.2.1"| m2["USB-SD-Mux<br/>Raspberry Pi 4 SD"]
+  X0 -->|"2.1.3"| c3["BPi-R64"]
+  X0 -->|"2.1.4"| c4["WD My Book Live"]
+  X0 -->|"2.2"| c5["8devices Habanero DVK"]
 
-  X0 -->|port 1| A0
-  X1 -->|port 1| B0
-  X1 -->|port 2| C0
-
-  A1 -->|1.1.1| a1["LGT8F328P cdc_acm<br/>OpenWrt One"]
-  A1 -->|1.1.3| a7["CH340<br/>Enterasys WS-AP3710i"]
-  A1 -->|1.1.4| a8["serial adapter<br/>Genexis Pulse EX400"]
-  A0 -->|1.2| a3["CH340<br/>UniFi Security Gateway"]
-  A0 -->|1.4| D0["Hub D (switch 3 devices)"]
-  D0 -->|1.4.1| D1["1.4.1"]
-  D1 -->|1.4.1.1.1| d1m["USB-SD-Mux<br/>Raspberry Pi 3B SD"]
-  D1 -->|1.4.1.2| d1s["CH9102 cdc_acm<br/>Raspberry Pi 3B"]
-  D1 -->|1.4.1.3| d1o["PL2303<br/>o2 Box 6431"]
-  D1 -->|1.4.1.4| d1v["CH9102 cdc_acm<br/>VisionFive2"]
-  D0 -->|1.4.2| d2r["LGT8F328P cdc_acm<br/>BPi-R4-Lite"]
-  D0 -->|1.4.3| d3a["PL2303<br/>ASUS RT-N16"]
-  D0 -->|1.4.4| d4w["serial adapter<br/>WD My Book Live"]
-
-  B1 -->|1.1.1| b1["CP210x<br/>Plasma Cloud PA2200"]
-  B1 -->|1.1.2| b2["serial adapter<br/>WatchGuard Firebox M300"]
-  B1 -->|1.1.4| b4["serial adapter<br/>ZyXEL GS1900-8HP B1"]
-  B0 -->|1.3| b6["CH340<br/>Aruba AP-32x"]
-
-  C0 -->|2.3| c5["CH9102 cdc_acm<br/>UniFi Cloud Gateway Fiber"]
-  X0 -->|"port 2: 2.1.3.1"| c6["USB-SD-Mux<br/>Raspberry Pi 4 SD"]
-  X0 -->|"port 2: 2.1.4"| c7["CP2102<br/>Raspberry Pi 4"]
-  X0 -->|"port 2: 2.4"| c8["serial adapter<br/>ASUS RT-N14U"]
+  X1 -->|"1.1.1"| b1["ASUS RT-N14U"]
+  X1 -->|"1.1.2"| b2["Genexis Pulse EX400"]
+  X1 -->|"1.1.3"| b3["UniFi Security Gateway"]
+  X1 -->|"1.1.4"| b4["BPi-R4-Lite"]
 
   classDef mux fill:#eef,stroke:#669
-  class c6,d1m mux
+  class m1,m2 mux
 ```
 
+Free: `xhci-hcd.0` `1.4`, `2.3`, `2.4`; `xhci-hcd.1` `1.2`–`1.4`, `2`.
+
 The USB-SD-Mux shows up as a `0424:2640` hub with a `0424:4041` card reader on
-its port 1, which is the `USBSDMuxDevice` `ID_PATH` (e.g. `…:1.4.1`).
+its port 1, which is the `USBSDMuxDevice` `ID_PATH` (e.g. `…:2.1.1.1`).
 
 ## Devices
 
@@ -266,38 +246,44 @@ a labgrid place named `labgrid-aparcar-<device>`. LAN and WAN are
 
 ### Switch 1 (`labgrid-switch-1`)
 
-| Device                                       | LAN          | WAN          | Serial `ID_PATH`                      | Firmware delivery                              |
-| -------------------------------------------- | ------------ | ------------ | ------------------------------------- | ---------------------------------------------- |
-| OpenWrt One                                  | 102 (lan2)   | 101 (lan1 ⚡) | `platform-xhci-hcd.0-usb-0:1.1.1:1.0` | TFTP via `192.168.102.1`                       |
-| ZyXEL GS1900-8HP B1 (power: strip outlet 2)  | 105 (lan5)   | –            | `platform-xhci-hcd.1-usb-0:1.1.4:1.0` | TFTP via `192.168.105.1` (maintenance)         |
-| UniFi Cloud Gateway Fiber (power: strip outlet 3) | 107 (lan7) | 108 (lan8) | `platform-xhci-hcd.1-usb-0:2.3:1.0`   | TFTP via `192.168.107.1` (bring-up only)       |
-| Enterasys WS-AP3710i                         | 112 (lan12 ⚡) | –          | `platform-xhci-hcd.0-usb-0:1.1.3:1.0` | TFTP via `192.168.112.1`                       |
-| IgniteNet SS-W2-AC2600                       | 114 (lan14)  | –            | `platform-xhci-hcd.0-usb-0:1.1.4:1.0` | TFTP via `192.168.113.1` on 113 (lan13 ⚡)      |
-| Aruba AP-32x                                 | 122 (lan22 ⚡) | –          | `platform-xhci-hcd.1-usb-0:1.3:1.0`   | TFTP via `192.168.122.1`                       |
-| WatchGuard Firebox M300 (power: strip outlet 1) | 117 (lan17) | 118 (lan18) | `platform-xhci-hcd.1-usb-0:1.1.2:1.0` | TFTP via `192.168.117.1`                       |
-| UniFi Security Gateway (power: PoE splitter on lan16) | 116 (lan16 ⚡) | 115 (lan15) | `platform-xhci-hcd.0-usb-0:1.2:1.0`   | TFTP via `192.168.116.1`                       |
-| Raspberry Pi 4                               | 121 (lan21 ⚡) | –          | `platform-xhci-hcd.0-usb-0:2.1.4:1.0` | SD-Mux (`USBSDMuxDevice`)                      |
-| Genexis Pulse EX400                          | 110 (lan10)  | 109 (lan9 ⚡) | `platform-xhci-hcd.0-usb-0:1.1.4:1.0` | TFTP via `192.168.110.1`                       |
-| ASUS RT-N14U                                 | 111 (lan11)  | 112 (lan12 ⚡) | `platform-xhci-hcd.0-usb-0:2.4:1.0`   | TFTP via `192.168.111.1`                       |
-| Plasma Cloud PA2200 (power: PoE splitter on lan14) | 114 (lan14 ⚡) | 113 (lan13) | `platform-xhci-hcd.1-usb-0:1.1.1:1.0` | TFTP via `192.168.114.1`                       |
+| Device                 | LAN            | WAN            | Serial `ID_PATH`                      | Firmware delivery         |
+| ---------------------- | -------------- | -------------- | ------------------------------------- | ------------------------- |
+| Raspberry Pi 3B        | 101 (lan1 ⚡)   | –              | `platform-xhci-hcd.0-usb-0:1.1.1:1.0` | SD-Mux (`USBSDMuxDevice`) |
+| Raspberry Pi 4         | 102 (lan2 ⚡)   | –              | `platform-xhci-hcd.0-usb-0:1.1.2:1.0` | SD-Mux (`USBSDMuxDevice`) |
+| ASUS RT-N14U           | 104 (lan4)     | 103 (lan3 ⚡)   | `platform-xhci-hcd.1-usb-0:1.1.1:1.0` | TFTP via `192.168.104.1`  |
+| Genexis Pulse EX400    | 106 (lan6)     | 105 (lan5 ⚡)   | `platform-xhci-hcd.1-usb-0:1.1.2:1.0` | TFTP via `192.168.106.1`  |
+| UniFi Security Gateway | 108 (lan8)     | 107 (lan7 ⚡)   | `platform-xhci-hcd.1-usb-0:1.1.3:1.0` | TFTP via `192.168.108.1`  |
+| 8devices Mango-DVK     | 110 (lan10)    | 109 (lan9 ⚡)   | `platform-xhci-hcd.0-usb-0:1.3:1.0`   | TFTP via `192.168.110.1`  |
+| 8devices Habanero DVK  | 112 (lan12)    | 111 (lan11 ⚡)  | `platform-xhci-hcd.0-usb-0:2.2:1.0`   | TFTP via `192.168.112.1`  |
+| BananaPi BPi-R4        | 114 (lan14 ⚡)  | 113 (lan13)    | `platform-xhci-hcd.0-usb-0:1.1.4:1.0` | TFTP via `192.168.114.1`  |
+| Plasma Cloud PA2200    | 115 (lan15 ⚡)  | – (not cabled) | `platform-xhci-hcd.0-usb-0:1.2:1.0`   | TFTP via `192.168.115.1`  |
+| WD My Book Live        | 116 (lan16 ⚡)  | –              | `platform-xhci-hcd.0-usb-0:2.1.4:1.0` | TFTP via `192.168.116.1`  |
+| BananaPi BPi-R4-Lite   | 118 (lan18)    | 117 (lan17 ⚡)  | `platform-xhci-hcd.1-usb-0:1.1.4:1.0` | TFTP via `192.168.118.1`  |
+| OpenWrt One            | 120 (lan20 ⚡)  | 119 (lan19)    | `platform-xhci-hcd.0-usb-0:1.1.3:1.0` | TFTP via `192.168.120.1`  |
+| BananaPi BPi-R64       | 122 (lan22)    | 121 (lan21 ⚡)  | `platform-xhci-hcd.0-usb-0:2.1.3:1.0` | TFTP via `192.168.122.1`  |
+Free port: `lan23` (the Enterasys' old port, still in its `exporter.yaml`
+entry). The WD My Book Live is powered through a 12 V PoE splitter.
 
-Free ports: `lan3`, `lan4`, `lan6`, `lan19`, `lan20`.
+#### Moving
+
+Disabled (commented out in `devices:` of `lab.yaml`) until they get new
+ports and consoles; their entries in `exporter.yaml` still hold the old
+values: Enterasys WS-AP3710i, IgniteNet SS-W2-AC2600, Aruba AP-32x, ZyXEL
+GS1900-8HP B1, WatchGuard Firebox M300, UniFi Cloud Gateway Fiber
+(bring-up only) and TP-Link TL-WDR3600 v1 (not wired).
 
 ### Switch 3 (`labgrid-switch-3`)
 
 | Device                | LAN            | WAN          | Serial `ID_PATH`                        | Firmware delivery                  |
 | --------------------- | -------------- | ------------ | --------------------------------------- | ---------------------------------- |
-| BananaPi BPi-R4-Lite  | 133 (lan1)     | 138 (lan6 ⚡) | `platform-xhci-hcd.0-usb-0:1.4.2:1.0`   | TFTP via `192.168.133.1`           |
 | o2 Box 6431           | 134 (lan2 ⚡)   | –            | `platform-xhci-hcd.0-usb-0:1.4.1.3:1.0` | TFTP via `192.168.134.1`           |
 | StarFive VisionFive2  | 136 (lan4 ⚡)   | 135 (lan3)   | `platform-xhci-hcd.0-usb-0:1.4.1.4:1.0` | TFTP via `192.168.136.1`           |
 | ASUS RT-N16           | 140 (lan8 ⚡)   | 139 (lan7)   | `platform-xhci-hcd.0-usb-0:1.4.3:1.0`   | CFE flashes via `192.168.140.1`    |
-| Raspberry Pi 3B       | 141 (lan9 ⚡)   | –            | `platform-xhci-hcd.0-usb-0:1.4.1.2:1.0` | SD-Mux (`USBSDMuxDevice`)          |
-| WD My Book Live       | 142 (lan10 ⚡)  | –            | `platform-xhci-hcd.0-usb-0:1.4.4:1.0`   | TFTP via `192.168.142.1`           |
 
-Free ports: `lan5`, `lan11`–`lan23` (PoE up to `lan12`). `lan1`'s PoE output
-is broken: it detects and classifies a powered device but never switches
-power on, with several devices and both realtek-poe and the kernel driver.
-So it carries the R4-Lite's LAN, which needs no PoE.
+None of these is in `devices:`, and their consoles' hub (hub D on
+`xhci-hcd.0` `1.4`) is no longer attached. `lan1`'s PoE output is broken: it
+detects and classifies a powered device but never switches power on, with
+several devices and both realtek-poe and the kernel driver.
 
 PoE: the 24EP's PoE controller is a Gen1 MCU (Broadcom dialect, firmware
 v16.1) with two BCM59011 PSE chips (id `0xe011`). Switch 3 runs a self-built
@@ -316,19 +302,18 @@ each port's on/off state across a reboot of the switch.
 
 | Device                | LAN          | WAN        | Serial `ID_PATH`                      | Firmware delivery         |
 | --------------------- | ------------ | ---------- | ------------------------------------- | ------------------------- |
-| TP-Link TL-WDR3600 v1 | 127 (lan3 ⚡) | 128 (lan4) | `platform-xhci-hcd.1-usb-0:1.1.1:1.0` | TFTP via `192.168.127.1`  |
-| BananaPi BPi-R4       | 129 (lan5 ⚡) | 130 (lan6) | `platform-xhci-hcd.1-usb-0:1.1.2:1.0` | TFTP via `192.168.129.1`  |
 | RIPE Atlas v5         | 132 (lan8 ⚡) | –          | `platform-xhci-hcd.1-usb-0:1.3:1.0`   | TFTP via `192.168.132.1`  |
 
-No free ports.
+Not in `devices:`. Switch 2 is being turned into the switch for external,
+PoE-only devices (access points and the like).
 
 Notes:
 
 - **Firmware delivery:**
   - TFTP devices are flashed from the exporter's `/srv/tftp/<device>/`. Their
     `TFTPProvider.external` is a `tftp://192.168.<VLAN>.1/<device>/` URL.
-  - The IgniteNet and the Aruba fetch over their second port, so their TFTP
-    VLAN (113, 115) differs from their LAN VLAN.
+  - The UniFi Security Gateway's U-Boot fetches over LAN 1 (octeth1), not
+    its WAN port.
   - The Raspberry Pis have no TFTP provider: they are
     imaged by switching their SD card to the host via a `USBSDMuxDevice`.
   - The ASUS RT-N16 has CFE instead of U-Boot and no netbootable image:
@@ -340,8 +325,9 @@ Notes:
 - **WAN VLAN:** "–" means the board has no WAN port, or it isn't cabled. The
   WAN VLANs were identified from the WAN MAC (LAN MAC ±1) in the exporter's
   DHCP leases.
-- **Serial:** the Enterasys, IgniteNet, Aruba AP-32x, o2 Box 6431, RIPE
-  Atlas v5, ASUS RT-N16 and GS1900-8HP additionally match `@port_number: 0`.
+- **Serial:** the Enterasys, UniFi Security Gateway, IgniteNet, Aruba
+  AP-32x, o2 Box 6431, RIPE Atlas v5, ASUS RT-N16 and GS1900-8HP
+  additionally match `@port_number: 0`.
 - **GS1900-8HP B1:** loop cables lan5↔lan6 and lan7↔lan8 for the kernel's DSA
   selftests. Its stock U-Boot enables all ports with `rtk network on`, so
   the target file stops RX/TX on lan5–8 there (`mw.l` on `MAC_PORT_CTRL`,
@@ -354,16 +340,18 @@ Notes:
 - The devices the lab offers (its places' `device=` tags) come from the
   `devices:` list in `labs/labgrid-aparcar/lab.yaml`, not from this file.
 
-## Status (2026-11-26)
+## Status (2026-12-04)
 
-In `maintenance:` of `lab.yaml` (CI skips them):
+Switch 1 was rebuilt as one rack (see the table above). In `maintenance:`
+of `lab.yaml` (CI skips them):
 
 - **o2 Box 6431:** unstable on its PoE splitter power (random LZMA unpack
   failures in U-Boot, oopses, garbled UART input, TFTP frame errors); next
   step is its original power supply.
-- **Raspberry Pi 3B:** new on switch 3; its SD-Mux reports no medium
-  (card missing or not seated).
-- **ZyXEL GS1900-8HP B1:** kselftest loop cables, self-built images only.
 
-Gone: the Pine64 Rock64 (switch 3's 802.3af ports couldn't power it) and the
-UniFi Security Gateway (not wired, see its FIXME in `exporter.yaml`).
+The 8devices Mango-DVK boots and passes `test_base.py` except
+`test_kernel_errors`: OpenWrt's UBI auto-attach tries its NOR partition
+named `data`, which isn't UBI (`UBI error: no valid UBI magic found inside
+mtd11`, harmless).
+
+Gone: the Pine64 Rock64 (switch 3's 802.3af ports couldn't power it).
