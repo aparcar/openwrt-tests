@@ -33,7 +33,7 @@ other labs) because DUT VLAN 128 needs `192.168.128.0/24` on the exporter.
 
 - **Model:** Linksys LGS328MPC v2 (PoE, running OpenWrt)
 - **IP:** `172.20.0.2`
-- **DUT ports:** `lan1`–`lan23`, VLAN 101–123. `lan24` is the uplink of
+- **DUT ports:** `lan1`–`lan23`, VLAN 101–123. `lan28` is the uplink of
   switch 3.
 - **Rack:** one rack with only the devices on this switch, each in a printed
   10" holder.
@@ -53,7 +53,7 @@ other labs) because DUT VLAN 128 needs `192.168.128.0/24` on the exporter.
   object comes from rpcd-mod-ethtool-poe, see below)
 - **IP:** `172.20.0.7`
 - **DUT ports:** `lan1`–`lan23`, VLAN 133–155. `lan24` is the uplink to
-  switch 1 `lan24`.
+  switch 1 `lan28`.
 
 All switches are set up with `contrib/labgrid-switch/install-switch.sh`
 (VLANs, trunks, management address, hostname):
@@ -96,7 +96,7 @@ the switch does.
   Index 3 powers the UniFi Cloud Gateway Fiber (`ubnt_ucgfiber`, bring-up
   only: no published image yet, so its healthcheck fails and CI schedules
   nothing on it). Index 2 powers the ZyXEL GS1900-8HP B1
-  (`zyxel_gs1900-8hp-b1`, in maintenance: kselftest loops, see below).
+  (`zyxel_gs1900-8hp-b1`).
   Index 1 powers the WatchGuard Firebox M300 (`watchguard_firebox-m300`).
 - Authentication must stay disabled on the strip (`shelly_gen2` doesn't
   support it), and it needs a fixed address (DHCP reservation).
@@ -124,9 +124,9 @@ Every DUT gets two switch ports, each untagged in its own VLAN:
   - Switch 1 `lan25` and `lan26` carry all DUT VLANs (101–155) tagged, plus
     the management network (VLAN 1) untagged. That's where the exporter and
     the labgrid-probe are connected.
-  - Switch 1 `lan28` is the uplink of switch 2 (its `lan9`), switch 1 `lan24`
-    the uplink of switch 3 (its `lan24`): the DUT VLANs tagged, management
-    untagged.
+  - Switch 1 `lan28` is the uplink of switch 3 (its `lan24`): the DUT VLANs
+    tagged, management untagged. Switch 2 isn't connected at the moment;
+    switch 1 `lan24` (a trunk too) is free for it.
   - Switch 1 `lan27` is a trunk as well (all DUT VLANs tagged, management
     untagged).
 - **LAN VLAN** (the DUT's LAN port):
@@ -165,17 +165,15 @@ restructure (see "Moving" below) are left out.
 flowchart LR
   EXP["Exporter (Raspberry Pi 5)<br/>172.20.0.1<br/>pdudaemon :16421 · TFTP"]
   PROBE["labgrid-probe (GL-MT2500)<br/>172.20.0.3"]
-  SW2["Plasma Cloud PSX10 (PoE, OpenWrt) · 172.20.0.6<br/>lan1–lan8: VLAN 125–132"]
   SW3["ZyXEL GS1900-24EP (PoE, OpenWrt) · 172.20.0.7<br/>lan1–lan23: VLAN 133–155"]
 
   subgraph SW["Linksys LGS328MPC v2 (PoE, OpenWrt) · 172.20.0.2"]
     T["lan25 / lan26<br/>trunk: VLAN 101–155 tagged<br/>+ mgmt untagged"]
-    U["lan28 / lan24<br/>trunk: VLAN 101–155 tagged<br/>+ mgmt untagged"]
+    U["lan28<br/>trunk: VLAN 101–155 tagged<br/>+ mgmt untagged"]
   end
 
   EXP ---|trunk| T
   PROBE ---|trunk| T
-  SW2 ---|lan9| U
   SW3 ---|lan24| U
 
   SW ---|"lan1 LAN ⚡"| d1["Raspberry Pi 3B"]
@@ -192,10 +190,13 @@ flowchart LR
   SW ---|"lan19 LAN · lan20 WAN ⚡"| d12["OpenWrt One"]
   SW ---|"lan21 WAN ⚡ · lan22 LAN"| d13["BPi-R64"]
   SW ---|"lan23 LAN ⚡"| d14["Raspberry Pi 5"]
-  SW3 ---|"lan3 WAN · lan4 LAN ⚡"| d15["VisionFive2"]
+  SW3 ---|"lan3 WAN ⚡ · lan4 LAN"| d15["Aruba AP-32x"]
   SW3 ---|"lan7 WAN · lan8 LAN ⚡"| d16["ASUS RT-N16"]
-  SW3 ---|"lan2 LAN ⚡"| d17["o2 Box 6431"]
-  SW2 ---|"lan8 LAN ⚡"| d18["RIPE Atlas v5"]
+  SW3 ---|"lan1 LAN ⚡"| d17["IgniteNet SS-W2-AC2600"]
+  SW3 ---|"lan2 LAN ⚡"| d19["Enterasys WS-AP3710i"]
+  SW3 ---|"lan13 WAN · lan14 LAN (strip 3)"| d20["UniFi Cloud Gateway Fiber"]
+  SW3 ---|"lan15 WAN · lan16 LAN (strip 1)"| d22["WatchGuard Firebox M300"]
+  SW3 ---|"lan17 LAN · lan18 its lan2 (strip 2)"| d21["ZyXEL GS1900-8HP B1"]
 ```
 
 ### USB (serial consoles and SD-Muxes)
@@ -273,22 +274,25 @@ No free ports. The WD My Book Live is powered through a 12 V PoE splitter.
 
 Disabled (commented out in `devices:` of `lab.yaml`) until they get new
 ports and consoles; their entries in `exporter.yaml` still hold the old
-values: Enterasys WS-AP3710i, IgniteNet SS-W2-AC2600, Aruba AP-32x, ZyXEL
-GS1900-8HP B1, WatchGuard Firebox M300, UniFi Cloud Gateway Fiber
-(bring-up only) and TP-Link TL-WDR3600 v1 (not wired).
+values: o2 Box 6431, StarFive VisionFive2 and TP-Link TL-WDR3600 v1 (not
+wired).
 
 ### Switch 3 (`labgrid-switch-3`)
 
 | Device                | LAN            | WAN          | Serial `ID_PATH`                        | Firmware delivery                  |
 | --------------------- | -------------- | ------------ | --------------------------------------- | ---------------------------------- |
-| o2 Box 6431           | 134 (lan2 ⚡)   | –            | `platform-xhci-hcd.0-usb-0:1.4.1.3:1.0` | TFTP via `192.168.134.1`           |
-| StarFive VisionFive2  | 136 (lan4 ⚡)   | 135 (lan3)   | `platform-xhci-hcd.0-usb-0:1.4.1.4:1.0` | TFTP via `192.168.136.1`           |
+| IgniteNet SS-W2-AC2600 | 133 (lan1 ⚡)  | –            | `platform-xhci-hcd.1-usb-0:2.1.2:1.0`   | TFTP via `192.168.133.1`           |
+| Enterasys WS-AP3710i  | 134 (lan2 ⚡)   | –            | `platform-xhci-hcd.1-usb-0:2.1.3:1.0`   | TFTP via `192.168.134.1`           |
+| Aruba AP-32x          | 136 (lan4)     | 135 (lan3 ⚡) | `platform-xhci-hcd.1-usb-0:2.2:1.0`     | TFTP via `192.168.135.1` (WAN)     |
 | ASUS RT-N16           | 140 (lan8 ⚡)   | 139 (lan7)   | `platform-xhci-hcd.0-usb-0:1.4.3:1.0`   | CFE flashes via `192.168.140.1`    |
+| UniFi Cloud Gateway Fiber | 146 (lan14) | 145 (lan13) | `platform-xhci-hcd.1-usb-0:2.1.2:1.0`   | TFTP via `192.168.146.1`           |
+| WatchGuard Firebox M300 | 148 (lan16) | 147 (lan15) | `platform-xhci-hcd.1-usb-0:2.4:1.0`   | TFTP via `192.168.148.1`           |
+| ZyXEL GS1900-8HP B1   | 149 (lan17), its lan2: 150 (lan18) | – | `platform-xhci-hcd.1-usb-0:2.3:1.0`     | TFTP via `192.168.149.1`           |
 
-None of these is in `devices:`, and their consoles' hub (hub D on
-`xhci-hcd.0` `1.4`) is no longer attached. `lan1`'s PoE output is broken: it
-detects and classifies a powered device but never switches power on, with
-several devices and both realtek-poe and the kernel driver.
+The RT-N16 isn't in `devices:`, and its console's hub
+(hub D on `xhci-hcd.0` `1.4`) is no longer attached. `lan1`'s PoE output was
+broken earlier (it classified a powered device but never switched power on);
+on 2026-12-05 it delivered power to the IgniteNet (class 4).
 
 PoE: the 24EP's PoE controller is a Gen1 MCU (Broadcom dialect, firmware
 v16.1) with two BCM59011 PSE chips (id `0xe011`). Switch 3 runs a self-built
@@ -333,14 +337,15 @@ Notes:
 - **Serial:** the Raspberry Pi 5's console is on its 3-pin debug UART
   connector (`serial0` there; GPIO 14/15 are off in the stock image). The
   Raspberry Pi 5, Enterasys, UniFi Security Gateway, IgniteNet, Aruba
-  AP-32x, o2 Box 6431, RIPE Atlas v5, ASUS RT-N16 and GS1900-8HP
+  AP-32x, o2 Box 6431, RIPE Atlas v5, ASUS RT-N16 and UCG Fiber
   additionally match `@port_number: 0`.
-- **GS1900-8HP B1:** loop cables lan5↔lan6 and lan7↔lan8 for the kernel's DSA
-  selftests. Its stock U-Boot enables all ports with `rtk network on`, so
-  the target file stops RX/TX on lan5–8 there (`mw.l` on `MAC_PORT_CTRL`,
-  not saved) before TFTP. It stays in `maintenance:`: an
-  official image would bridge the loops; only self-built kselftest images
-  keep lan5–8 out of the bridge. All consoles run at the default 115200
+- **GS1900-8HP B1:** the loop cables lan5↔lan6 and lan7↔lan8 for the
+  kernel's DSA selftests are detached, so official images run on it. With
+  the loops plugged in it must go back into `maintenance:`: an official
+  image would bridge them; only self-built kselftest images keep lan5–8 out
+  of the bridge. Its stock U-Boot enables all ports with `rtk network on`,
+  so the target file stops RX/TX on lan5–8 there (`mw.l` on
+  `MAC_PORT_CTRL`, not saved) before TFTP. All consoles run at the default 115200
   baud, except the ASUS RT-N14U (57600, `speed` in its `USBSerialPort`).
 - **LAN access:** the `NetworkService` reaches each device at
   `192.168.1.1%vlan<LAN VLAN>` as `root`.

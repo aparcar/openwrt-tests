@@ -171,61 +171,63 @@ labgrid-aparcar-rpi-4:
     match:
       ID_PATH: platform-xhci-hcd.0-usb-0:1.1.2:1.0
 
-## FIXME: moving; switch 1 lan23 (vlan123, PDU index 23) is now the
-## Raspberry Pi 5's. Set its new port and console before enabling it.
+## Enterasys WS-AP3710i: LAN only, switch 3 lan2 (PoE)
 labgrid-aparcar-enterasys_ws-ap3710i:
   NetworkService:
-    address: 192.168.1.1%vlan123
+    address: 192.168.1.1%vlan134
     username: root
   PDUDaemonPort:
     host: localhost:16421
-    index: 23
-    pdu: labgrid-switch-1
+    index: 2
+    pdu: labgrid-switch-3
   TFTPProvider:
-    external: tftp://192.168.123.1/enterasys_ws-ap3710i/
+    external: tftp://192.168.134.1/enterasys_ws-ap3710i/
     internal: /srv/tftp/enterasys_ws-ap3710i/
   USBSerialPort:
     match:
       '@port_number': '0'
-      ID_PATH: platform-xhci-hcd.1-usb-0:1.4:1.0
+      ID_PATH: platform-xhci-hcd.1-usb-0:2.1.3:1.0
 
-## FIXME: moving; switch 1 lan7 (vlan107, PDU index 7) and its console
-## (xhci-hcd.1 1.1.3) are now the UniFi Security Gateway's. Set its new
-## ports and console, then drop it from maintenance:.
+## IgniteNet SS-W2-AC2600: LAN only (OpenWrt bridges both ports into lan),
+## switch 3 lan1 (PoE)
+## FIXME: the console below (xhci-hcd.1 2.1.2) was reported for the UCG
+## Fiber afterwards; set the IgniteNet's actual adapter.
 labgrid-aparcar-ignitenet_ss-w2-ac2600:
   NetworkService:
-    address: 192.168.1.1%vlan107
+    address: 192.168.1.1%vlan133
     username: root
   PDUDaemonPort:
     host: localhost:16421
-    index: 7
-    pdu: labgrid-switch-1
+    index: 1
+    pdu: labgrid-switch-3
   TFTPProvider:
-    external: tftp://192.168.107.1/ignitenet_ss-w2-ac2600/
+    external: tftp://192.168.133.1/ignitenet_ss-w2-ac2600/
     internal: /srv/tftp/ignitenet_ss-w2-ac2600/
   USBSerialPort:
     match:
       '@port_number': '0'
-      ID_PATH: platform-xhci-hcd.1-usb-0:1.1.3:1.0
+      ID_PATH: platform-xhci-hcd.1-usb-0:2.1.2:1.0
 
-## FIXME: moving; switch 1 lan22 (vlan122, PDU index 22) is now the
-## BPi-R64's LAN. Set its new port and console, then drop it from
-## maintenance:.
+## Aruba AP-32x: eth0 (OpenWrt's WAN, PoE; APBoot loads the initramfs over
+## it) on switch 3 lan3, eth1 (LAN) on lan4
 labgrid-aparcar-aruba_ap-32x:
+  wan:
+    cls: NetworkInterface
+    ifname: vlan135
   NetworkService:
-    address: 192.168.1.1%vlan122
+    address: 192.168.1.1%vlan136
     username: root
   PDUDaemonPort:
     host: localhost:16421
-    index: 22
-    pdu: labgrid-switch-1
+    index: 3
+    pdu: labgrid-switch-3
   TFTPProvider:
-    external: tftp://192.168.122.1/aruba_ap-32x/
+    external: tftp://192.168.135.1/aruba_ap-32x/
     internal: /srv/tftp/aruba_ap-32x/
   USBSerialPort:
     match:
       '@port_number': '0'
-      ID_PATH: platform-xhci-hcd.1-usb-0:1.3:1.0
+      ID_PATH: platform-xhci-hcd.1-usb-0:2.2:1.0
 
 ## Western Digital My Book Live: switch 1 lan16 (LAN, its only port; PoE
 ## over a 12 V splitter)
@@ -261,51 +263,49 @@ labgrid-aparcar-raspberry-pi-3b:
     match:
       ID_PATH: platform-xhci-hcd.0-usb-0:1.1.1:1.0
 
-## WatchGuard Firebox M300: switch 1 lan17 (front port 1, LAN) and lan18
-## (front port 0, WAN), powered from the power strip (the second socket; the
-## strip counts from 0). Stock U-Boot, RAM boot of the initramfs FIT over TFTP.
-## FIXME: moving; switch 1 lan17/lan18 (vlan117/118) are now the
-## BPi-R4-Lite's. Set its new ports and console, then drop it from
-## maintenance:.
+## WatchGuard Firebox M300: switch 3 lan16 (LAN) and lan15 (WAN), powered
+## from the power strip (the second socket; the strip counts from 0). Stock
+## U-Boot, RAM boot of the initramfs FIT over TFTP.
 labgrid-aparcar-watchguard_firebox-m300:
   wan:
     cls: NetworkInterface
-    ifname: vlan118
+    ifname: vlan147
   NetworkService:
-    address: 192.168.1.1%vlan117
+    address: 192.168.1.1%vlan148
     username: root
   PDUDaemonPort:
     host: localhost:16421
     index: 1
     pdu: labgrid-strip-1
   TFTPProvider:
-    external: tftp://192.168.117.1/watchguard_firebox-m300/
+    external: tftp://192.168.148.1/watchguard_firebox-m300/
     internal: /srv/tftp/watchguard_firebox-m300/
+  USBSerialPort:
+    match:
+      '@port_number': '0'
+      ID_PATH: platform-xhci-hcd.1-usb-0:2.4:1.0
 
-## FIXME: moving; switch 1 lan20 (vlan120) is now the OpenWrt One's LAN and
-## its console (xhci-hcd.1 1.1.4) the BPi-R4-Lite's. Set its new port and
-## console, then drop it from maintenance:.
-## ZyXEL GS1900-8HP B1, in the Raspberry Pi 3B's former place (switch 1
-## lan5, hub A 1.3). Its lan1 is cabled to switch 1 lan5; powered from the
-## Bluetooth power strip (the third socket; the strip counts from 0).
-## Stock vendor U-Boot, RAM boot over TFTP.
+## ZyXEL GS1900-8HP B1: its lan1 on switch 3 lan17, its lan2 on lan18
+## (vlan150, for switch tests; no resource yet); powered from the power
+## strip (the third socket; the strip counts from 0). Stock vendor U-Boot,
+## RAM boot over TFTP.
 labgrid-aparcar-zyxel_gs1900-8hp-b1:
   NetworkService:
-    address: 192.168.1.1%vlan120
+    address: 192.168.1.1%vlan149
     username: root
   PDUDaemonPort:
     host: localhost:16421
     index: 2
     pdu: labgrid-strip-1
   TFTPProvider:
-    external: tftp://192.168.120.1/zyxel_gs1900-8hp-b1/
+    external: tftp://192.168.149.1/zyxel_gs1900-8hp-b1/
     internal: /srv/tftp/zyxel_gs1900-8hp-b1/
   USBSerialPort:
     match:
-      '@port_number': '0'
-      ID_PATH: platform-xhci-hcd.1-usb-0:1.1.4:1.0
+      ID_PATH: platform-xhci-hcd.1-usb-0:2.3:1.0
 
-## Switch 3 lan4 (LAN, PoE: it draws power there) and lan3 (WAN)
+## FIXME: moving; switch 3 lan3/lan4 (vlan135/136, PDU index 4) are now the
+## Aruba's. Set its new ports and console before enabling it.
 labgrid-aparcar-starfive_visionfive2-v1.2a:
   wan:
     cls: NetworkInterface
@@ -361,8 +361,10 @@ labgrid-aparcar-asus_rt-n16:
       '@port_number': '0'
       ID_PATH: platform-xhci-hcd.0-usb-0:1.4.3:1.0
 
-## o2 Box 6431, LAN only, switch 3 lan2; U-Boot boots the initramfs from
-## this TFTPProvider in RAM
+## FIXME: moving; switch 3 lan2 (vlan134, PDU index 2) is now the
+## Enterasys'. Set its new port before enabling it.
+## o2 Box 6431, LAN only; U-Boot boots the initramfs from this TFTPProvider
+## in RAM
 labgrid-aparcar-arcadyan_vgv7510kw22-nor:
   NetworkService:
     address: 192.168.1.1%vlan134
@@ -400,30 +402,28 @@ labgrid-aparcar-ubnt_unifi-usg:
       '@port_number': '0'
       ID_PATH: platform-xhci-hcd.1-usb-0:1.1.3:1.0
 
-## FIXME: moving; switch 1 lan7/lan8 (vlan107/108) are now the UniFi
-## Security Gateway's. Set its new ports before adding it to lab.yaml.
 ## UniFi Cloud Gateway Fiber, for bring-up: OpenWrt publishes no image yet,
 ## so its healthcheck fails and CI schedules nothing on it; use it with a
-## self-built initramfs. Powered from the Bluetooth power strip
-## (the fourth socket; the strip counts from 0). LAN on switch 1 lan7, WAN on
-## lan8.
+## self-built initramfs. Powered from the power strip (the fourth socket;
+## the strip counts from 0). WAN on switch 3 lan13, LAN on lan14.
 labgrid-aparcar-ubnt_ucgfiber:
   wan:
     cls: NetworkInterface
-    ifname: vlan108
+    ifname: vlan145
   NetworkService:
-    address: 192.168.1.1%vlan107
+    address: 192.168.1.1%vlan146
     username: root
   PDUDaemonPort:
     host: localhost:16421
     index: 3
     pdu: labgrid-strip-1
   TFTPProvider:
-    external: tftp://192.168.107.1/ubnt_ucgfiber/
+    external: tftp://192.168.146.1/ubnt_ucgfiber/
     internal: /srv/tftp/ubnt_ucgfiber/
   USBSerialPort:
     match:
-      ID_PATH: platform-xhci-hcd.1-usb-0:2.3:1.0
+      '@port_number': '0'
+      ID_PATH: platform-xhci-hcd.1-usb-0:2.1.2:1.0
 
 ## 8devices Mango-DVK: switch 1 lan10 (LAN) and lan9 (WAN, PoE)
 labgrid-aparcar-8devices_mango-dvk:
