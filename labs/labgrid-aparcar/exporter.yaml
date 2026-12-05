@@ -1,17 +1,18 @@
-## Switch 1 lan20 (LAN, PoE) and lan19 (WAN)
+## Switch 1 lan19 (LAN) and lan20 (WAN, PoE: the One takes PoE only on its
+## 2.5G WAN port; U-Boot fetches over LAN)
 labgrid-aparcar-openwrt_one:
   wan:
     cls: NetworkInterface
-    ifname: vlan119
+    ifname: vlan120
   NetworkService:
-    address: 192.168.1.1%vlan120
+    address: 192.168.1.1%vlan119
     username: root
   PDUDaemonPort:
     host: localhost:16421
     index: 20
     pdu: labgrid-switch-1
   TFTPProvider:
-    external: tftp://192.168.120.1/openwrt_one/
+    external: tftp://192.168.119.1/openwrt_one/
     internal: /srv/tftp/openwrt_one/
   USBSerialPort:
     match:
@@ -115,7 +116,7 @@ labgrid-aparcar-tplink_tl-wdr3600-v1:
     match:
       ID_PATH: platform-xhci-hcd.1-usb-0:1.1.1:1.0
 
-## Switch 1 lan14 (LAN, PoE) and lan13 (WAN)
+## Switch 1 lan14 (LAN) and lan13 (WAN, PoE: powered over its WAN port)
 labgrid-aparcar-bananapi_bpi-r4:
   wan:
     cls: NetworkInterface
@@ -125,7 +126,7 @@ labgrid-aparcar-bananapi_bpi-r4:
     username: root
   PDUDaemonPort:
     host: localhost:16421
-    index: 14
+    index: 13
     pdu: labgrid-switch-1
   TFTPProvider:
     external: tftp://192.168.114.1/bananapi_bpi-r4/

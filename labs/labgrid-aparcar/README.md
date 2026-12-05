@@ -185,11 +185,11 @@ flowchart LR
   SW ---|"lan7 WAN ⚡ · lan8 LAN"| d5["UniFi Security Gateway"]
   SW ---|"lan9 WAN ⚡ · lan10 LAN"| d6["8devices Mango-DVK"]
   SW ---|"lan11 WAN ⚡ · lan12 LAN"| d7["8devices Habanero DVK"]
-  SW ---|"lan13 WAN · lan14 LAN ⚡"| d8["BPi-R4"]
+  SW ---|"lan13 WAN ⚡ · lan14 LAN"| d8["BPi-R4"]
   SW ---|"lan15 LAN ⚡"| d9["Plasma Cloud PA2200"]
   SW ---|"lan16 LAN ⚡ (splitter)"| d10["WD My Book Live"]
   SW ---|"lan17 WAN ⚡ · lan18 LAN"| d11["BPi-R4-Lite"]
-  SW ---|"lan19 WAN · lan20 LAN ⚡"| d12["OpenWrt One"]
+  SW ---|"lan19 LAN · lan20 WAN ⚡"| d12["OpenWrt One"]
   SW ---|"lan21 WAN ⚡ · lan22 LAN"| d13["BPi-R64"]
   SW ---|"lan23 LAN ⚡"| d14["Raspberry Pi 5"]
   SW3 ---|"lan3 WAN · lan4 LAN ⚡"| d15["VisionFive2"]
@@ -260,11 +260,11 @@ a labgrid place named `labgrid-aparcar-<device>`. LAN and WAN are
 | UniFi Security Gateway | 108 (lan8)     | 107 (lan7 ⚡)   | `platform-xhci-hcd.1-usb-0:1.1.3:1.0` | TFTP via `192.168.108.1`  |
 | 8devices Mango-DVK     | 110 (lan10)    | 109 (lan9 ⚡)   | `platform-xhci-hcd.0-usb-0:1.3:1.0`   | TFTP via `192.168.110.1`  |
 | 8devices Habanero DVK  | 112 (lan12)    | 111 (lan11 ⚡)  | `platform-xhci-hcd.0-usb-0:2.2:1.0`   | TFTP via `192.168.112.1`  |
-| BananaPi BPi-R4        | 114 (lan14 ⚡)  | 113 (lan13)    | `platform-xhci-hcd.0-usb-0:1.1.4:1.0` | TFTP via `192.168.114.1`  |
+| BananaPi BPi-R4        | 114 (lan14)    | 113 (lan13 ⚡)  | `platform-xhci-hcd.0-usb-0:1.1.4:1.0` | TFTP via `192.168.114.1`  |
 | Plasma Cloud PA2200    | 115 (lan15 ⚡)  | – (not cabled) | `platform-xhci-hcd.0-usb-0:1.2:1.0`   | TFTP via `192.168.115.1`  |
 | WD My Book Live        | 116 (lan16 ⚡)  | –              | `platform-xhci-hcd.0-usb-0:2.1.4:1.0` | TFTP via `192.168.116.1`  |
 | BananaPi BPi-R4-Lite   | 118 (lan18)    | 117 (lan17 ⚡)  | `platform-xhci-hcd.1-usb-0:1.1.4:1.0` | TFTP via `192.168.118.1`  |
-| OpenWrt One            | 120 (lan20 ⚡)  | 119 (lan19)    | `platform-xhci-hcd.0-usb-0:1.1.3:1.0` | TFTP via `192.168.120.1`  |
+| OpenWrt One            | 119 (lan19)    | 120 (lan20 ⚡)  | `platform-xhci-hcd.0-usb-0:1.1.3:1.0` | TFTP via `192.168.119.1`  |
 | BananaPi BPi-R64       | 122 (lan22)    | 121 (lan21 ⚡)  | `platform-xhci-hcd.0-usb-0:2.1.3:1.0` | TFTP via `192.168.122.1`  || Raspberry Pi 5         | 123 (lan23 ⚡)  | –              | `platform-xhci-hcd.0-usb-0:2.3:1.0`   | SD-Mux (`USBSDMuxDevice`) |
 
 No free ports. The WD My Book Live is powered through a 12 V PoE splitter.
