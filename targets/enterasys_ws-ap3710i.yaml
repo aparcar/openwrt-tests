@@ -2,12 +2,15 @@ openwrt:
   name: Enterasys WS-AP3710i
   target: mpc85xx-p1020
   profile: enterasys_ws-ap3710i
-  # 24.10/25.12 initramfs hangs after "Uncompressing Kernel Image ... OK": the
-  # simpleImage loader is linked at 0x1500000 and the kernel outgrew it
+  # The simpleImage loader is linked at 0x1500000 and a large kernel outgrows it,
+  # hanging after "Uncompressing Kernel Image ... OK"
   # (https://github.com/openwrt/openwrt/issues/25302; main relocated it to
-  # 0x3000000, 25.12 via #26565). 23.05 is the last release that boots here.
-  # Drop the pin once a 25.12 release with the fix boots.
-  healthcheck_version: "23.05.5"
+  # 0x3000000, 25.12 via #26565). Whether a release boots thus depends on kernel
+  # size: verified on the aparcar lab 2026-12-05, 24.10.8 (Linux 6.6.144) still
+  # fits and boots with working SSH, while 25.12.6 (Linux 6.12.112) overflows and
+  # hangs at load address 0x1500000. Pin the newest release that boots here; bump
+  # once a 25.12 release with the relocation fix boots.
+  healthcheck_version: "24.10.8"
 targets:
   main:
     features:
