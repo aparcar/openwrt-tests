@@ -190,8 +190,6 @@ labgrid-aparcar-enterasys_ws-ap3710i:
 
 ## IgniteNet SS-W2-AC2600: LAN only (OpenWrt bridges both ports into lan),
 ## switch 3 lan1 (PoE)
-## FIXME: the console below (xhci-hcd.1 2.1.2) was reported for the UCG
-## Fiber afterwards; set the IgniteNet's actual adapter.
 labgrid-aparcar-ignitenet_ss-w2-ac2600:
   NetworkService:
     address: 192.168.1.1%vlan133
@@ -420,10 +418,7 @@ labgrid-aparcar-ubnt_ucgfiber:
   TFTPProvider:
     external: tftp://192.168.146.1/ubnt_ucgfiber/
     internal: /srv/tftp/ubnt_ucgfiber/
-  USBSerialPort:
-    match:
-      '@port_number': '0'
-      ID_PATH: platform-xhci-hcd.1-usb-0:2.1.2:1.0
+  ## FIXME: no console attached; add its USBSerialPort once it has one
 
 ## 8devices Mango-DVK: switch 1 lan10 (LAN) and lan9 (WAN, PoE)
 labgrid-aparcar-8devices_mango-dvk:

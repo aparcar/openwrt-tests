@@ -201,10 +201,18 @@ flowchart LR
 
 ### USB (serial consoles and SD-Muxes)
 
-Three hubs, each two cascaded 4-port hub chips with the inner chip on port
-1. The labels are the `ID_PATH` port numbers (from `lsusb -t`). Most
-consoles are CH340 (`1a86`) cdc_acm adapters; the OpenWrt One and the
-BPi-R4-Lite have their own LGT8F328P cdc_acm console, the USG a PL2303.
+Four hubs (as of 2026-12-05, from `lsusb -t`; bus 1 is `xhci-hcd.0`, bus 3
+is `xhci-hcd.1`). The labels are the `ID_PATH` port numbers.
+
+- `xhci-hcd.0` `1` and `2`: 4-port hubs, each with a second 4-port hub on
+  its port 1.
+- `xhci-hcd.1` `1`: a 4-port hub with a second 4-port hub on its port 1.
+- `xhci-hcd.1` `2`: a 7-port hub with a 4-port hub on its port 1.
+
+Most consoles are CH340-family adapters: `ch341` (`ttyUSB`, matched with
+`@port_number: 0`) or CH343/CH9102 `cdc_acm` (`ttyACM`). The OpenWrt One
+and the BPi-R4-Lite have their own LGT8F328P `cdc_acm` console (with an HID
+interface), the USG a PL2303.
 
 ```mermaid
 flowchart LR
@@ -219,24 +227,32 @@ flowchart LR
   X0 -->|"1.1.4"| a4["BPi-R4"]
   X0 -->|"1.2"| a5["Plasma Cloud PA2200"]
   X0 -->|"1.3"| a6["8devices Mango-DVK"]
+  X0 -->|"1.4"| p1["iPhone probe"]
   X0 -->|"2.1.1.1"| m1["USB-SD-Mux<br/>Raspberry Pi 3B SD"]
   X0 -->|"2.1.2.1"| m2["USB-SD-Mux FAST<br/>Raspberry Pi 5 SD"]
   X0 -->|"2.1.3"| c3["BPi-R64"]
   X0 -->|"2.1.4"| c4["WD My Book Live"]
   X0 -->|"2.2"| c5["8devices Habanero DVK"]
-  X0 -->|"2.3"| c6["Raspberry Pi 5"]
+  X0 -->|"2.3"| c6["Raspberry Pi 5<br/>(debug UART)"]
+  X0 -->|"2.4"| p2["Android probe"]
 
   X1 -->|"1.1.1"| b1["ASUS RT-N14U"]
   X1 -->|"1.1.2"| b2["Genexis Pulse EX400"]
   X1 -->|"1.1.3"| b3["UniFi Security Gateway"]
   X1 -->|"1.1.4"| b4["BPi-R4-Lite"]
   X1 -->|"1.2.1"| m3["USB-SD-Mux<br/>Raspberry Pi 4 SD"]
+  X1 -->|"2.1.2"| d1["IgniteNet SS-W2-AC2600"]
+  X1 -->|"2.1.3"| d2["Enterasys WS-AP3710i"]
+  X1 -->|"2.2"| d3["Aruba AP-32x"]
+  X1 -->|"2.3"| d4["ZyXEL GS1900-8HP B1"]
+  X1 -->|"2.4"| d5["WatchGuard Firebox M300"]
 
   classDef mux fill:#eef,stroke:#669
   class m1,m2,m3 mux
 ```
 
-Free: `xhci-hcd.0` `1.4`, `2.4`; `xhci-hcd.1` `1.3`, `1.4`, `2`.
+Free: `xhci-hcd.1` `1.3`, `1.4`, `2.1.1`, `2.1.4`, `2.5`–`2.7`. The UniFi
+Cloud Gateway Fiber has no console attached.
 
 The USB-SD-Mux shows up as a `0424:2640` hub with a `0424:4041` card reader on
 its port 1, which is the `USBSDMuxDevice` `ID_PATH` (e.g. `…:2.1.1.1`).
@@ -266,7 +282,8 @@ a labgrid place named `labgrid-aparcar-<device>`. LAN and WAN are
 | WD My Book Live        | 116 (lan16 ⚡)  | –              | `platform-xhci-hcd.0-usb-0:2.1.4:1.0` | TFTP via `192.168.116.1`  |
 | BananaPi BPi-R4-Lite   | 118 (lan18)    | 117 (lan17 ⚡)  | `platform-xhci-hcd.1-usb-0:1.1.4:1.0` | TFTP via `192.168.118.1`  |
 | OpenWrt One            | 119 (lan19)    | 120 (lan20 ⚡)  | `platform-xhci-hcd.0-usb-0:1.1.3:1.0` | TFTP via `192.168.119.1`  |
-| BananaPi BPi-R64       | 122 (lan22)    | 121 (lan21 ⚡)  | `platform-xhci-hcd.0-usb-0:2.1.3:1.0` | TFTP via `192.168.122.1`  || Raspberry Pi 5         | 123 (lan23 ⚡)  | –              | `platform-xhci-hcd.0-usb-0:2.3:1.0`   | SD-Mux (`USBSDMuxDevice`) |
+| BananaPi BPi-R64       | 122 (lan22)    | 121 (lan21 ⚡)  | `platform-xhci-hcd.0-usb-0:2.1.3:1.0` | TFTP via `192.168.122.1`  |
+| Raspberry Pi 5         | 123 (lan23 ⚡)  | –              | `platform-xhci-hcd.0-usb-0:2.3:1.0`   | SD-Mux (`USBSDMuxDevice`) |
 
 No free ports. The WD My Book Live is powered through a 12 V PoE splitter.
 
@@ -285,7 +302,7 @@ wired).
 | Enterasys WS-AP3710i  | 134 (lan2 ⚡)   | –            | `platform-xhci-hcd.1-usb-0:2.1.3:1.0`   | TFTP via `192.168.134.1`           |
 | Aruba AP-32x          | 136 (lan4)     | 135 (lan3 ⚡) | `platform-xhci-hcd.1-usb-0:2.2:1.0`     | TFTP via `192.168.135.1` (WAN)     |
 | ASUS RT-N16           | 140 (lan8 ⚡)   | 139 (lan7)   | `platform-xhci-hcd.0-usb-0:1.4.3:1.0`   | CFE flashes via `192.168.140.1`    |
-| UniFi Cloud Gateway Fiber | 146 (lan14) | 145 (lan13) | `platform-xhci-hcd.1-usb-0:2.1.2:1.0`   | TFTP via `192.168.146.1`           |
+| UniFi Cloud Gateway Fiber | 146 (lan14) | 145 (lan13) | – (not attached)                        | TFTP via `192.168.146.1`           |
 | WatchGuard Firebox M300 | 148 (lan16) | 147 (lan15) | `platform-xhci-hcd.1-usb-0:2.4:1.0`   | TFTP via `192.168.148.1`           |
 | ZyXEL GS1900-8HP B1   | 149 (lan17), its lan2: 150 (lan18) | – | `platform-xhci-hcd.1-usb-0:2.3:1.0`     | TFTP via `192.168.149.1`           |
 
@@ -337,7 +354,7 @@ Notes:
 - **Serial:** the Raspberry Pi 5's console is on its 3-pin debug UART
   connector (`serial0` there; GPIO 14/15 are off in the stock image). The
   Raspberry Pi 5, Enterasys, UniFi Security Gateway, IgniteNet, Aruba
-  AP-32x, o2 Box 6431, RIPE Atlas v5, ASUS RT-N16 and UCG Fiber
+  AP-32x, o2 Box 6431, RIPE Atlas v5, ASUS RT-N16 and Firebox M300
   additionally match `@port_number: 0`.
 - **GS1900-8HP B1:** the loop cables lan5↔lan6 and lan7↔lan8 for the
   kernel's DSA selftests are detached, so official images run on it. With
