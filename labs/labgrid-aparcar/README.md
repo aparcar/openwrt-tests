@@ -191,6 +191,7 @@ flowchart LR
   SW ---|"lan17 WAN ⚡ · lan18 LAN"| d11["BPi-R4-Lite"]
   SW ---|"lan19 WAN · lan20 LAN ⚡"| d12["OpenWrt One"]
   SW ---|"lan21 WAN ⚡ · lan22 LAN"| d13["BPi-R64"]
+  SW ---|"lan23 LAN ⚡"| d14["Raspberry Pi 5"]
   SW3 ---|"lan3 WAN · lan4 LAN ⚡"| d15["VisionFive2"]
   SW3 ---|"lan7 WAN · lan8 LAN ⚡"| d16["ASUS RT-N16"]
   SW3 ---|"lan2 LAN ⚡"| d17["o2 Box 6431"]
@@ -218,24 +219,28 @@ flowchart LR
   X0 -->|"1.2"| a5["Plasma Cloud PA2200"]
   X0 -->|"1.3"| a6["8devices Mango-DVK"]
   X0 -->|"2.1.1.1"| m1["USB-SD-Mux<br/>Raspberry Pi 3B SD"]
-  X0 -->|"2.1.2.1"| m2["USB-SD-Mux<br/>Raspberry Pi 4 SD"]
+  X0 -->|"2.1.2.1"| m2["USB-SD-Mux FAST<br/>Raspberry Pi 5 SD"]
   X0 -->|"2.1.3"| c3["BPi-R64"]
   X0 -->|"2.1.4"| c4["WD My Book Live"]
   X0 -->|"2.2"| c5["8devices Habanero DVK"]
+  X0 -->|"2.3"| c6["Raspberry Pi 5"]
 
   X1 -->|"1.1.1"| b1["ASUS RT-N14U"]
   X1 -->|"1.1.2"| b2["Genexis Pulse EX400"]
   X1 -->|"1.1.3"| b3["UniFi Security Gateway"]
   X1 -->|"1.1.4"| b4["BPi-R4-Lite"]
+  X1 -->|"1.2.1"| m3["USB-SD-Mux<br/>Raspberry Pi 4 SD"]
 
   classDef mux fill:#eef,stroke:#669
-  class m1,m2 mux
+  class m1,m2,m3 mux
 ```
 
-Free: `xhci-hcd.0` `1.4`, `2.3`, `2.4`; `xhci-hcd.1` `1.2`–`1.4`, `2`.
+Free: `xhci-hcd.0` `1.4`, `2.4`; `xhci-hcd.1` `1.3`, `1.4`, `2`.
 
 The USB-SD-Mux shows up as a `0424:2640` hub with a `0424:4041` card reader on
 its port 1, which is the `USBSDMuxDevice` `ID_PATH` (e.g. `…:2.1.1.1`).
+The Raspberry Pi 5 needs the FAST SD-Mux: with a rev4.0 it got read errors
+at its SDR104 card speed. The Pi 3B and 4 (at most 50 MHz) use rev4.0 ones.
 
 ## Devices
 
@@ -260,9 +265,9 @@ a labgrid place named `labgrid-aparcar-<device>`. LAN and WAN are
 | WD My Book Live        | 116 (lan16 ⚡)  | –              | `platform-xhci-hcd.0-usb-0:2.1.4:1.0` | TFTP via `192.168.116.1`  |
 | BananaPi BPi-R4-Lite   | 118 (lan18)    | 117 (lan17 ⚡)  | `platform-xhci-hcd.1-usb-0:1.1.4:1.0` | TFTP via `192.168.118.1`  |
 | OpenWrt One            | 120 (lan20 ⚡)  | 119 (lan19)    | `platform-xhci-hcd.0-usb-0:1.1.3:1.0` | TFTP via `192.168.120.1`  |
-| BananaPi BPi-R64       | 122 (lan22)    | 121 (lan21 ⚡)  | `platform-xhci-hcd.0-usb-0:2.1.3:1.0` | TFTP via `192.168.122.1`  |
-Free port: `lan23` (the Enterasys' old port, still in its `exporter.yaml`
-entry). The WD My Book Live is powered through a 12 V PoE splitter.
+| BananaPi BPi-R64       | 122 (lan22)    | 121 (lan21 ⚡)  | `platform-xhci-hcd.0-usb-0:2.1.3:1.0` | TFTP via `192.168.122.1`  || Raspberry Pi 5         | 123 (lan23 ⚡)  | –              | `platform-xhci-hcd.0-usb-0:2.3:1.0`   | SD-Mux (`USBSDMuxDevice`) |
+
+No free ports. The WD My Book Live is powered through a 12 V PoE splitter.
 
 #### Moving
 
@@ -325,7 +330,9 @@ Notes:
 - **WAN VLAN:** "–" means the board has no WAN port, or it isn't cabled. The
   WAN VLANs were identified from the WAN MAC (LAN MAC ±1) in the exporter's
   DHCP leases.
-- **Serial:** the Enterasys, UniFi Security Gateway, IgniteNet, Aruba
+- **Serial:** the Raspberry Pi 5's console is on its 3-pin debug UART
+  connector (`serial0` there; GPIO 14/15 are off in the stock image). The
+  Raspberry Pi 5, Enterasys, UniFi Security Gateway, IgniteNet, Aruba
   AP-32x, o2 Box 6431, RIPE Atlas v5, ASUS RT-N16 and GS1900-8HP
   additionally match `@port_number: 0`.
 - **GS1900-8HP B1:** loop cables lan5↔lan6 and lan7↔lan8 for the kernel's DSA
