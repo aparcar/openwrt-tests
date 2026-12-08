@@ -69,6 +69,9 @@ labgrid_netplan_file: /etc/netplan/labnet.yaml
 # 192.168.N.0/24 must not be a network the host already uses (e.g. its
 # management network). A lab with more switch ports lists more in host_vars.
 labgrid_dut_vlans: "{{ range(101, 125) | list + [200] }}"
+# The lab host's own uplink (e.g. wlan0): DUT traffic is masqueraded out of
+# it, so DUTs reach the internet through the lab host; unset: no NAT rule
+# labgrid_wan_interface: wlan0
 # Lab equipment to name in the host's /etc/hosts (name: address), so
 # pdudaemon.conf and exporter.yaml can call a PDU by name
 labgrid_hosts: {}

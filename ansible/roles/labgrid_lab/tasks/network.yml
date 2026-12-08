@@ -66,3 +66,17 @@
     sysctl_file: /etc/sysctl.d/99-ip-forward.conf
     state: present
     reload: true
+
+- name: Masquerade DUT traffic out of the lab host's uplink
+  ansible.builtin.iptables:
+    table: nat
+    chain: POSTROUTING
+    out_interface: "{{ labgrid_wan_interface }}"
+    jump: MASQUERADE
+  register: _labnet_nat
+  when: labgrid_wan_interface is defined
+
+# iptables-persistent (base.yml) restores /etc/iptables/rules.v4 at boot
+- name: Keep the NAT rule across reboots
+  ansible.builtin.command: netfilter-persistent save
+  when: _labnet_nat is changed
