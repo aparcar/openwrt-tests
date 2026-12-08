@@ -190,9 +190,18 @@ def cmd_info(config, args):
 def cmd_join(config, args):
     if args.encryption != "none" and not args.key:
         raise ProbeError(f"--key needed for {args.encryption}")
+    # Re-assert the phone's setup on every join: a dozing phone rarely scans,
+    # and the probe has no uplink to validate against
+    adb_shell(config, "svc", "power", "stayon", "usb")
+    adb_shell(config, "input", "keyevent", "KEYCODE_WAKEUP")
+    adb_shell(config, "settings", "put", "global", "captive_portal_mode", "0")
+    # Without it logcat has no join decisions for `aprobe log`
+    adb_shell(config, "cmd", "wifi", "set-verbose-logging", "enabled")
     adb_shell(config, "cmd", "wifi", "set-wifi-enabled", "enabled")
     # Forget the previous network first, or the phone may stay on it
     forget_all(config)
+    # The AP keeps its BSSID across tests with a new SSID: refresh the scan cache
+    adb_shell(config, "cmd", "wifi", "start-scan")
     adb_shell(config, *connect_argv(args.ssid, args.encryption, args.key, args.hidden))
     return reply(
         OK,

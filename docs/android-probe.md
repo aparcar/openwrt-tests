@@ -46,7 +46,10 @@ Set it up once:
 1. Settings → About phone → tap Build number 7 times; Developer options →
    USB debugging on.
 2. Developer options → Stay awake on (screen stays on while charging): a
-   sleeping phone may drop Wi-Fi and stop answering pings.
+   sleeping phone may drop Wi-Fi and stop answering pings. `aprobe join`
+   also sets it (`svc power stayon usb`), wakes the screen, turns off the
+   internet check (`captive_portal_mode 0`, the lab has no uplink) and
+   turns on verbose Wi-Fi logging.
 3. No screen lock, no Google account needed. Remove saved Wi-Fi networks.
 4. Plug it into the host, run `adb devices` and accept the host's key on
    the phone ("Always allow from this computer").
