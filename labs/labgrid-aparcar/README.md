@@ -191,6 +191,7 @@ flowchart LR
   SW ---|"lan23 LAN ⚡"| d14["Raspberry Pi 5"]
   SW ---|"lan24 LAN ⚡ (5 V splitter)"| d23["BeagleBone Black"]
   SW3 ---|"lan3 WAN ⚡ · lan4 LAN"| d15["Aruba AP-32x"]
+  SW3 ---|"lan5 WAN ⚡ (splitter) · lan6 LAN"| d24["TP-Link TL-WDR3600 v1"]
   SW3 ---|"lan7 WAN · lan8 LAN ⚡"| d16["ASUS RT-N16"]
   SW3 ---|"lan1 LAN ⚡"| d17["IgniteNet SS-W2-AC2600"]
   SW3 ---|"lan2 LAN ⚡"| d19["Enterasys WS-AP3710i"]
@@ -247,12 +248,13 @@ flowchart LR
   X1 -->|"2.1.4"| d3["Aruba AP-32x"]
   X1 -->|"2.2"| d4["ZyXEL GS1900-8HP B1"]
   X1 -->|"2.3"| d5["WatchGuard Firebox M300"]
+  X1 -->|"2.4"| d6["TP-Link TL-WDR3600 v1"]
 
   classDef mux fill:#eef,stroke:#669
   class m1,m2,m3 mux
 ```
 
-Free: `xhci-hcd.0` `2.1.1`, `xhci-hcd.1` `1.4`, `2.1.2`, `2.4`–`2.7`. The
+Free: `xhci-hcd.0` `2.1.1`, `xhci-hcd.1` `1.4`, `2.1.2`, `2.5`–`2.7`. The
 UniFi Cloud Gateway Fiber has no console attached. The Android probe was on
 `xhci-hcd.0` `2.4` (now the BPi-R64); its new port isn't recorded.
 
@@ -297,8 +299,7 @@ OpenWrt yet.
 
 Disabled (commented out in `devices:` of `lab.yaml`) until they get new
 ports and consoles; their entries in `exporter.yaml` still hold the old
-values: o2 Box 6431, StarFive VisionFive2 and TP-Link TL-WDR3600 v1 (not
-wired).
+values: o2 Box 6431 and StarFive VisionFive2.
 
 ### Switch 3 (`labgrid-switch-3`)
 
@@ -307,6 +308,7 @@ wired).
 | IgniteNet SS-W2-AC2600 | 133 (lan1 ⚡)  | –            | `platform-xhci-hcd.1-usb-0:2.1.1:1.0`   | TFTP via `192.168.133.1`           |
 | Enterasys WS-AP3710i  | 134 (lan2 ⚡)   | –            | `platform-xhci-hcd.1-usb-0:2.1.3:1.0`   | TFTP via `192.168.134.1`           |
 | Aruba AP-32x          | 136 (lan4)     | 135 (lan3 ⚡) | `platform-xhci-hcd.1-usb-0:2.1.4:1.0`   | TFTP via `192.168.135.1` (WAN)     |
+| TP-Link TL-WDR3600 v1 | 138 (lan6)     | 137 (lan5 ⚡) | `platform-xhci-hcd.1-usb-0:2.4:1.0`     | TFTP via `192.168.138.1`           |
 | ASUS RT-N16           | 140 (lan8 ⚡)   | 139 (lan7)   | `platform-xhci-hcd.0-usb-0:1.4.3:1.0`   | CFE flashes via `192.168.140.1`    |
 | UniFi Cloud Gateway Fiber | 146 (lan14) | 145 (lan13) | – (not attached)                        | TFTP via `192.168.146.1`           |
 | WatchGuard Firebox M300 | 148 (lan16) | 147 (lan15) | `platform-xhci-hcd.1-usb-0:2.3:1.0`   | TFTP via `192.168.148.1`           |
@@ -334,10 +336,9 @@ each port's on/off state across a reboot of the switch.
 
 | Device                | LAN          | WAN        | Serial `ID_PATH`                      | Firmware delivery         |
 | --------------------- | ------------ | ---------- | ------------------------------------- | ------------------------- |
-| TP-Link TL-WDR3600 v1 | 130 (lan6)   | 129 (lan5 ⚡) | `platform-xhci-hcd.1-usb-0:2.4:1.0` | TFTP via `192.168.130.1`  |
 | RIPE Atlas v5         | 132 (lan8 ⚡) | –          | `platform-xhci-hcd.1-usb-0:1.3:1.0`   | TFTP via `192.168.132.1`  |
 
-The RIPE Atlas is not in `devices:`. Switch 2 is being turned into the switch for external,
+Not in `devices:`. Switch 2 is being turned into the switch for external,
 PoE-only devices (access points and the like).
 
 Notes:
