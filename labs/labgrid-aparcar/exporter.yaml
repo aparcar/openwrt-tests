@@ -80,7 +80,8 @@ labgrid-aparcar-genexis_pulse-ex400:
 ## ports the other way round from OpenWrt: the port labeled "LAN2" is
 ## OpenWrt ethernet1 (LAN), "LAN1" the PoE input (ethernet2, WAN). With the
 ## console's GND attached, PoE on its own input doesn't boot.
-## FIXME: WAN not cabled, but the target has wan_port
+## FIXME: not wired. Its port (lan15) and console now belong to the RIPE
+## Atlas; give it free ones before adding it to lab.yaml again.
 labgrid-aparcar-plasmacloud_pa2200:
   NetworkService:
     address: 192.168.1.1%vlan115
@@ -321,21 +322,22 @@ labgrid-aparcar-starfive_visionfive2-v1.2a:
     match:
       ID_PATH: platform-xhci-hcd.0-usb-0:1.4.1.4:1.0
 
+## RIPE Atlas v5: switch 1 lan15 (LAN, its only port, PoE) and the console
+## on xhci-hcd.0 2.1.2, both the PA2200's before
 labgrid-aparcar-ripe_atlas-v5:
   NetworkService:
-    address: 192.168.1.1%vlan132
+    address: 192.168.1.1%vlan115
     username: root
   PDUDaemonPort:
     host: localhost:16421
-    index: 8
-    pdu: labgrid-switch-2
+    index: 15
+    pdu: labgrid-switch-1
   TFTPProvider:
-    external: tftp://192.168.132.1/ripe_atlas-v5/
+    external: tftp://192.168.115.1/ripe_atlas-v5/
     internal: /srv/tftp/ripe_atlas-v5/
   USBSerialPort:
     match:
-      '@port_number': '0'
-      ID_PATH: platform-xhci-hcd.1-usb-0:1.3:1.0
+      ID_PATH: platform-xhci-hcd.0-usb-0:2.1.2:1.0
 
 ## CFE (no U-Boot): CFETFTPStrategy flashes the TRX from this TFTPProvider.
 ## Switch 3 lan7 (WAN) and lan8 (LAN, PoE); console back (PL2303, hub D)

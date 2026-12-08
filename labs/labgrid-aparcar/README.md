@@ -183,7 +183,7 @@ flowchart LR
   SW ---|"lan9 WAN ⚡ · lan10 LAN"| d6["8devices Mango-DVK"]
   SW ---|"lan11 WAN ⚡ · lan12 LAN"| d7["8devices Habanero DVK"]
   SW ---|"lan13 WAN ⚡ · lan14 LAN"| d8["BPi-R4"]
-  SW ---|"lan15 LAN ⚡"| d9["Plasma Cloud PA2200"]
+  SW ---|"lan15 LAN ⚡"| d9["RIPE Atlas v5"]
   SW ---|"lan16 LAN ⚡ (splitter)"| d10["WD My Book Live"]
   SW ---|"lan17 WAN ⚡ · lan18 LAN"| d11["BPi-R4-Lite"]
   SW ---|"lan19 LAN · lan20 WAN ⚡"| d12["OpenWrt One"]
@@ -230,7 +230,7 @@ flowchart LR
   X0 -->|"1.2"| a5["Raspberry Pi 3B"]
   X0 -->|"1.3.1"| m1["USB-SD-Mux<br/>Raspberry Pi 3B SD"]
   X0 -->|"1.4"| p1["iPhone probe"]
-  X0 -->|"2.1.2"| c2["Plasma Cloud PA2200"]
+  X0 -->|"2.1.2"| c2["RIPE Atlas v5"]
   X0 -->|"2.1.3"| c3["BPi-R4"]
   X0 -->|"2.1.4"| c4["WD My Book Live"]
   X0 -->|"2.2"| c5["BPi-R4-Lite"]
@@ -282,7 +282,7 @@ a labgrid place named `labgrid-aparcar-<device>`. LAN and WAN are
 | 8devices Mango-DVK     | 110 (lan10)    | 109 (lan9 ⚡)   | `platform-xhci-hcd.1-usb-0:1.1.2:1.0` | TFTP via `192.168.110.1`  |
 | 8devices Habanero DVK  | 112 (lan12)    | 111 (lan11 ⚡)  | `platform-xhci-hcd.1-usb-0:1.1.3:1.0` | TFTP via `192.168.112.1`  |
 | BananaPi BPi-R4        | 114 (lan14)    | 113 (lan13 ⚡)  | `platform-xhci-hcd.0-usb-0:2.1.3:1.0` | TFTP via `192.168.114.1`  |
-| Plasma Cloud PA2200    | 115 (lan15 ⚡)  | – (not cabled) | `platform-xhci-hcd.0-usb-0:2.1.2:1.0` | TFTP via `192.168.115.1`  |
+| RIPE Atlas v5          | 115 (lan15 ⚡)  | –              | `platform-xhci-hcd.0-usb-0:2.1.2:1.0` | TFTP via `192.168.115.1`  |
 | WD My Book Live        | 116 (lan16 ⚡)  | –              | `platform-xhci-hcd.0-usb-0:2.1.4:1.0` | TFTP via `192.168.116.1`  |
 | BananaPi BPi-R4-Lite   | 118 (lan18)    | 117 (lan17 ⚡)  | `platform-xhci-hcd.0-usb-0:2.2:1.0`   | TFTP via `192.168.118.1`  |
 | OpenWrt One            | 119 (lan19)    | 120 (lan20 ⚡)  | `platform-xhci-hcd.0-usb-0:2.3:1.0`   | TFTP via `192.168.119.1`  |
@@ -299,7 +299,8 @@ OpenWrt yet.
 
 Disabled (commented out in `devices:` of `lab.yaml`) until they get new
 ports and consoles; their entries in `exporter.yaml` still hold the old
-values: o2 Box 6431 and StarFive VisionFive2.
+values: o2 Box 6431, StarFive VisionFive2 and Plasma Cloud PA2200 (its
+lan15 and console went to the RIPE Atlas).
 
 ### Switch 3 (`labgrid-switch-3`)
 
@@ -334,11 +335,7 @@ each port's on/off state across a reboot of the switch.
 
 ### Switch 2 (`labgrid-switch-2`)
 
-| Device                | LAN          | WAN        | Serial `ID_PATH`                      | Firmware delivery         |
-| --------------------- | ------------ | ---------- | ------------------------------------- | ------------------------- |
-| RIPE Atlas v5         | 132 (lan8 ⚡) | –          | `platform-xhci-hcd.1-usb-0:1.3:1.0`   | TFTP via `192.168.132.1`  |
-
-Not in `devices:`. Switch 2 is being turned into the switch for external,
+No devices: switch 2 is being turned into the switch for external,
 PoE-only devices (access points and the like).
 
 Notes:
@@ -362,7 +359,7 @@ Notes:
 - **Serial:** the Raspberry Pi 5's console is on its 3-pin debug UART
   connector (`serial0` there; GPIO 14/15 are off in the stock image). The
   Raspberry Pi 5, Enterasys, UniFi Security Gateway, IgniteNet, Aruba
-  AP-32x, o2 Box 6431, RIPE Atlas v5, ASUS RT-N16 and Firebox M300
+  AP-32x, o2 Box 6431, ASUS RT-N16 and Firebox M300
   additionally match `@port_number: 0`.
 - **GS1900-8HP B1:** the loop cables lan5↔lan6 and lan7↔lan8 for the
   kernel's DSA selftests are detached, so official images run on it. With
