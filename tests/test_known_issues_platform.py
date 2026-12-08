@@ -113,6 +113,9 @@ def test_qcom_socinfo_debugfs(env, target, power_strategy, shell_command):
             shell.run("umount /sys/kernel/debug")
 
 
+@pytest.mark.skip(
+    reason="disabled: the extra power cycles and boots lose labs' consoles"
+)
 @pytest.mark.timeout(600)  # boot, reboot
 def test_reboot(env, target, power_strategy, shell_command, request, record_property):
     """`reboot` restarts the device: the kernel reaches its restart handler
@@ -151,6 +154,9 @@ def test_reboot(env, target, power_strategy, shell_command, request, record_prop
         power_strategy.transition("off")
 
 
+@pytest.mark.skip(
+    reason="disabled: the extra power cycles and boots lose labs' consoles"
+)
 @pytest.mark.timeout(600)  # boot, power down, watch
 def test_poweroff(target, power_strategy, shell_command, record_property):
     """`poweroff` reaches the kernel's power down, and the device stays off:

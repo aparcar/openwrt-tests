@@ -31,7 +31,8 @@ Notes:
 
 - `test_reboot` and `test_poweroff` run on every board whose strategy has an
   `off` state (not QEMU, not SD-mux) and power it off afterwards, so the
-  next test boots it again.
+  next test boots it again. Both are skipped for now: the extra power
+  cycles and boots lost labs' consoles and ended whole runs.
 - odhcpd#387 uses a static interface on `lo` as a stand-in upstream; move it
   to the debian probe's DHCPv6-PD WAN once that's available, since the
   stand-in may not trigger the bug.
