@@ -1,0 +1,35 @@
+openwrt:
+  name: TI AM335x BeagleBone Black
+  target: omap-generic
+  profile: ti_am335x-bone-black
+  image:
+    type: sdcard
+    filesystem: squashfs
+## Boots from the SD card only if the eMMC holds no bootloader (wipe it once)
+## or the S2 button is held at power-on.
+targets:
+  main:
+    resources:
+      RemotePlace:
+        name: !template "$LG_PLACE"
+    drivers:
+      PDUDaemonDriver: {}
+      SerialDriver:
+        txdelay: 0.05
+      ShellDriver:
+        prompt: 'root@[\w()]+:[^ ]+ '
+        login_prompt: Please press Enter to activate this console.
+        await_login_timeout: 15
+        login_timeout: 120
+        post_login_settle_time: 5
+        username: root
+      USBSDMuxDriver: {}
+      USBStorageDriver: {}
+      SDMuxStrategy: {}
+      SSHDriver:
+        connection_timeout: 120.0
+        explicit_scp_mode: True
+images:
+  root: !template $LG_IMAGE
+imports:
+  - ../strategies/sdmuxstrategy.py

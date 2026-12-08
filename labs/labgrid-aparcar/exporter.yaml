@@ -204,7 +204,7 @@ labgrid-aparcar-ignitenet_ss-w2-ac2600:
   USBSerialPort:
     match:
       '@port_number': '0'
-      ID_PATH: platform-xhci-hcd.1-usb-0:2.1.2:1.0
+      ID_PATH: platform-xhci-hcd.1-usb-0:2.1.1:1.0
 
 ## Aruba AP-32x: eth0 (OpenWrt's WAN, PoE; APBoot loads the initramfs over
 ## it) on switch 3 lan3, eth1 (LAN) on lan4
@@ -225,7 +225,7 @@ labgrid-aparcar-aruba_ap-32x:
   USBSerialPort:
     match:
       '@port_number': '0'
-      ID_PATH: platform-xhci-hcd.1-usb-0:2.2:1.0
+      ID_PATH: platform-xhci-hcd.1-usb-0:2.1.4:1.0
 
 ## Western Digital My Book Live: switch 1 lan16 (LAN, its only port; PoE
 ## over a 12 V splitter)
@@ -281,7 +281,7 @@ labgrid-aparcar-watchguard_firebox-m300:
   USBSerialPort:
     match:
       '@port_number': '0'
-      ID_PATH: platform-xhci-hcd.1-usb-0:2.4:1.0
+      ID_PATH: platform-xhci-hcd.1-usb-0:2.3:1.0
 
 ## ZyXEL GS1900-8HP B1: its lan1 on switch 3 lan17, its lan2 on lan18
 ## (vlan150, for switch tests; no resource yet); powered from the power
@@ -300,7 +300,7 @@ labgrid-aparcar-zyxel_gs1900-8hp-b1:
     internal: /srv/tftp/zyxel_gs1900-8hp-b1/
   USBSerialPort:
     match:
-      ID_PATH: platform-xhci-hcd.1-usb-0:2.3:1.0
+      ID_PATH: platform-xhci-hcd.1-usb-0:2.2:1.0
 
 ## FIXME: moving; switch 3 lan3/lan4 (vlan135/136, PDU index 4) are now the
 ## Aruba's. Set its new ports and console before enabling it.
@@ -379,21 +379,21 @@ labgrid-aparcar-arcadyan_vgv7510kw22-nor:
       '@port_number': '0'
       ID_PATH: platform-xhci-hcd.0-usb-0:1.4.1.3:1.0
 
-## UniFi Security Gateway: switch 1 lan8 (LAN 1) and lan7 (WAN 1, PoE).
+## UniFi Security Gateway: switch 1 lan7 (LAN 1, PoE) and lan8 (WAN 1).
 ## U-Boot fetches the initramfs over LAN 1 (octeth1), not the WAN port.
 labgrid-aparcar-ubnt_unifi-usg:
   wan:
     cls: NetworkInterface
-    ifname: vlan107
+    ifname: vlan108
   NetworkService:
-    address: 192.168.1.1%vlan108
+    address: 192.168.1.1%vlan107
     username: root
   PDUDaemonPort:
     host: localhost:16421
     index: 7
     pdu: labgrid-switch-1
   TFTPProvider:
-    external: tftp://192.168.108.1/ubnt_unifi-usg/
+    external: tftp://192.168.107.1/ubnt_unifi-usg/
     internal: /srv/tftp/ubnt_unifi-usg/
   USBSerialPort:
     match:

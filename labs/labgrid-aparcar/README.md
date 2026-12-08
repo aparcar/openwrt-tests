@@ -33,7 +33,7 @@ other labs) because DUT VLAN 128 needs `192.168.128.0/24` on the exporter.
 
 - **Model:** Linksys LGS328MPC v2 (PoE, running OpenWrt)
 - **IP:** `172.20.0.2`
-- **DUT ports:** `lan1`–`lan23`, VLAN 101–123. `lan28` is the uplink of
+- **DUT ports:** `lan1`–`lan24`, VLAN 101–124. `lan28` is the uplink of
   switch 3.
 - **Rack:** one rack with only the devices on this switch, each in a printed
   10" holder.
@@ -62,7 +62,7 @@ All switches are set up with `contrib/labgrid-switch/install-switch.sh`
 sh contrib/labgrid-switch/install-switch.sh --name labgrid-switch-1 \
     --address 172.20.0.2/24 --gateway 172.20.0.1 \
     --first-vlan 101 --ports 24 --transit 125-155 \
-    --trunk lan24 --trunk lan25 --trunk lan26 --trunk lan27 --trunk lan28 \
+    --trunk lan25 --trunk lan26 --trunk lan27 --trunk lan28 \
     root@172.20.0.2 -J labgrid-aparcar
 
 sh contrib/labgrid-switch/install-switch.sh --name labgrid-switch-2 \
@@ -125,8 +125,7 @@ Every DUT gets two switch ports, each untagged in its own VLAN:
     the management network (VLAN 1) untagged. That's where the exporter and
     the labgrid-probe are connected.
   - Switch 1 `lan28` is the uplink of switch 3 (its `lan24`): the DUT VLANs
-    tagged, management untagged. Switch 2 isn't connected at the moment;
-    switch 1 `lan24` (a trunk too) is free for it.
+    tagged, management untagged. Switch 2 isn't connected at the moment.
   - Switch 1 `lan27` is a trunk as well (all DUT VLANs tagged, management
     untagged).
 - **LAN VLAN** (the DUT's LAN port):
@@ -180,7 +179,7 @@ flowchart LR
   SW ---|"lan2 LAN ⚡"| d2["Raspberry Pi 4"]
   SW ---|"lan3 WAN ⚡ · lan4 LAN"| d3["ASUS RT-N14U"]
   SW ---|"lan5 WAN ⚡ · lan6 LAN"| d4["Genexis Pulse EX400"]
-  SW ---|"lan7 WAN ⚡ · lan8 LAN"| d5["UniFi Security Gateway"]
+  SW ---|"lan7 LAN ⚡ · lan8 WAN"| d5["UniFi Security Gateway"]
   SW ---|"lan9 WAN ⚡ · lan10 LAN"| d6["8devices Mango-DVK"]
   SW ---|"lan11 WAN ⚡ · lan12 LAN"| d7["8devices Habanero DVK"]
   SW ---|"lan13 WAN ⚡ · lan14 LAN"| d8["BPi-R4"]
@@ -190,6 +189,7 @@ flowchart LR
   SW ---|"lan19 LAN · lan20 WAN ⚡"| d12["OpenWrt One"]
   SW ---|"lan21 WAN ⚡ · lan22 LAN"| d13["BPi-R64"]
   SW ---|"lan23 LAN ⚡"| d14["Raspberry Pi 5"]
+  SW ---|"lan24 LAN ⚡ (5 V splitter)"| d23["BeagleBone Black"]
   SW3 ---|"lan3 WAN ⚡ · lan4 LAN"| d15["Aruba AP-32x"]
   SW3 ---|"lan7 WAN · lan8 LAN ⚡"| d16["ASUS RT-N16"]
   SW3 ---|"lan1 LAN ⚡"| d17["IgniteNet SS-W2-AC2600"]
@@ -201,8 +201,9 @@ flowchart LR
 
 ### USB (serial consoles and SD-Muxes)
 
-Four hubs (as of 2026-12-05, from `lsusb -t`; bus 1 is `xhci-hcd.0`, bus 3
-is `xhci-hcd.1`). The labels are the `ID_PATH` port numbers.
+Four hubs (hub layout from `lsusb -t` on 2026-12-05, ports from
+`labgrid-suggest` after the recabling on 2026-12-08; bus 1 is `xhci-hcd.0`,
+bus 3 is `xhci-hcd.1`). The labels are the `ID_PATH` port numbers.
 
 - `xhci-hcd.0` `1` and `2`: 4-port hubs, each with a second 4-port hub on
   its port 1.
@@ -221,41 +222,42 @@ flowchart LR
     X1["xhci-hcd.1<br/>bus 3 USB2"]
   end
 
-  X0 -->|"1.1.1"| a1["Raspberry Pi 3B"]
+  X0 -->|"1.1.1"| a1["Genexis Pulse EX400"]
   X0 -->|"1.1.2"| a2["Raspberry Pi 4"]
-  X0 -->|"1.1.3"| a3["OpenWrt One"]
-  X0 -->|"1.1.4"| a4["BPi-R4"]
-  X0 -->|"1.2"| a5["Plasma Cloud PA2200"]
-  X0 -->|"1.3"| a6["8devices Mango-DVK"]
+  X0 -->|"1.1.3.1"| m3["USB-SD-Mux<br/>Raspberry Pi 4 SD"]
+  X0 -->|"1.1.4"| a4["ASUS RT-N14U"]
+  X0 -->|"1.2"| a5["Raspberry Pi 3B"]
+  X0 -->|"1.3.1"| m1["USB-SD-Mux<br/>Raspberry Pi 3B SD"]
   X0 -->|"1.4"| p1["iPhone probe"]
-  X0 -->|"2.1.1.1"| m1["USB-SD-Mux<br/>Raspberry Pi 3B SD"]
-  X0 -->|"2.1.2.1"| m2["USB-SD-Mux FAST<br/>Raspberry Pi 5 SD"]
-  X0 -->|"2.1.3"| c3["BPi-R64"]
+  X0 -->|"2.1.2"| c2["Plasma Cloud PA2200"]
+  X0 -->|"2.1.3"| c3["BPi-R4"]
   X0 -->|"2.1.4"| c4["WD My Book Live"]
-  X0 -->|"2.2"| c5["8devices Habanero DVK"]
-  X0 -->|"2.3"| c6["Raspberry Pi 5<br/>(debug UART)"]
-  X0 -->|"2.4"| p2["Android probe"]
+  X0 -->|"2.2"| c5["BPi-R4-Lite"]
+  X0 -->|"2.3"| c6["OpenWrt One"]
+  X0 -->|"2.4"| c7["BPi-R64"]
 
-  X1 -->|"1.1.1"| b1["ASUS RT-N14U"]
-  X1 -->|"1.1.2"| b2["Genexis Pulse EX400"]
-  X1 -->|"1.1.3"| b3["UniFi Security Gateway"]
-  X1 -->|"1.1.4"| b4["BPi-R4-Lite"]
-  X1 -->|"1.2.1"| m3["USB-SD-Mux<br/>Raspberry Pi 4 SD"]
-  X1 -->|"2.1.2"| d1["IgniteNet SS-W2-AC2600"]
+  X1 -->|"1.1.1"| b1["BeagleBone Black"]
+  X1 -->|"1.1.2"| b2["8devices Mango-DVK"]
+  X1 -->|"1.1.3"| b3["8devices Habanero DVK"]
+  X1 -->|"1.1.4.1"| m2["USB-SD-Mux FAST<br/>Raspberry Pi 5 SD"]
+  X1 -->|"1.2"| b4["Raspberry Pi 5<br/>(debug UART)"]
+  X1 -->|"1.3"| b5["UniFi Security Gateway"]
+  X1 -->|"2.1.1"| d1["IgniteNet SS-W2-AC2600"]
   X1 -->|"2.1.3"| d2["Enterasys WS-AP3710i"]
-  X1 -->|"2.2"| d3["Aruba AP-32x"]
-  X1 -->|"2.3"| d4["ZyXEL GS1900-8HP B1"]
-  X1 -->|"2.4"| d5["WatchGuard Firebox M300"]
+  X1 -->|"2.1.4"| d3["Aruba AP-32x"]
+  X1 -->|"2.2"| d4["ZyXEL GS1900-8HP B1"]
+  X1 -->|"2.3"| d5["WatchGuard Firebox M300"]
 
   classDef mux fill:#eef,stroke:#669
   class m1,m2,m3 mux
 ```
 
-Free: `xhci-hcd.1` `1.3`, `1.4`, `2.1.1`, `2.1.4`, `2.5`–`2.7`. The UniFi
-Cloud Gateway Fiber has no console attached.
+Free: `xhci-hcd.0` `2.1.1`, `xhci-hcd.1` `1.4`, `2.1.2`, `2.4`–`2.7`. The
+UniFi Cloud Gateway Fiber has no console attached. The Android probe was on
+`xhci-hcd.0` `2.4` (now the BPi-R64); its new port isn't recorded.
 
 The USB-SD-Mux shows up as a `0424:2640` hub with a `0424:4041` card reader on
-its port 1, which is the `USBSDMuxDevice` `ID_PATH` (e.g. `…:2.1.1.1`).
+its port 1, which is the `USBSDMuxDevice` `ID_PATH` (e.g. `…:1.3.1`).
 The Raspberry Pi 5 needs the FAST SD-Mux: with a rev4.0 it got read errors
 at its SDR104 card speed. The Pi 3B and 4 (at most 50 MHz) use rev4.0 ones.
 
@@ -270,22 +272,26 @@ a labgrid place named `labgrid-aparcar-<device>`. LAN and WAN are
 
 | Device                 | LAN            | WAN            | Serial `ID_PATH`                      | Firmware delivery         |
 | ---------------------- | -------------- | -------------- | ------------------------------------- | ------------------------- |
-| Raspberry Pi 3B        | 101 (lan1 ⚡)   | –              | `platform-xhci-hcd.0-usb-0:1.1.1:1.0` | SD-Mux (`USBSDMuxDevice`) |
+| Raspberry Pi 3B        | 101 (lan1 ⚡)   | –              | `platform-xhci-hcd.0-usb-0:1.2:1.0`   | SD-Mux (`USBSDMuxDevice`) |
 | Raspberry Pi 4         | 102 (lan2 ⚡)   | –              | `platform-xhci-hcd.0-usb-0:1.1.2:1.0` | SD-Mux (`USBSDMuxDevice`) |
-| ASUS RT-N14U           | 104 (lan4)     | 103 (lan3 ⚡)   | `platform-xhci-hcd.1-usb-0:1.1.1:1.0` | TFTP via `192.168.104.1`  |
-| Genexis Pulse EX400    | 106 (lan6)     | 105 (lan5 ⚡)   | `platform-xhci-hcd.1-usb-0:1.1.2:1.0` | TFTP via `192.168.106.1`  |
-| UniFi Security Gateway | 108 (lan8)     | 107 (lan7 ⚡)   | `platform-xhci-hcd.1-usb-0:1.1.3:1.0` | TFTP via `192.168.108.1`  |
-| 8devices Mango-DVK     | 110 (lan10)    | 109 (lan9 ⚡)   | `platform-xhci-hcd.0-usb-0:1.3:1.0`   | TFTP via `192.168.110.1`  |
-| 8devices Habanero DVK  | 112 (lan12)    | 111 (lan11 ⚡)  | `platform-xhci-hcd.0-usb-0:2.2:1.0`   | TFTP via `192.168.112.1`  |
-| BananaPi BPi-R4        | 114 (lan14)    | 113 (lan13 ⚡)  | `platform-xhci-hcd.0-usb-0:1.1.4:1.0` | TFTP via `192.168.114.1`  |
-| Plasma Cloud PA2200    | 115 (lan15 ⚡)  | – (not cabled) | `platform-xhci-hcd.0-usb-0:1.2:1.0`   | TFTP via `192.168.115.1`  |
+| ASUS RT-N14U           | 104 (lan4)     | 103 (lan3 ⚡)   | `platform-xhci-hcd.0-usb-0:1.1.4:1.0` | TFTP via `192.168.104.1`  |
+| Genexis Pulse EX400    | 106 (lan6)     | 105 (lan5 ⚡)   | `platform-xhci-hcd.0-usb-0:1.1.1:1.0` | TFTP via `192.168.106.1`  |
+| UniFi Security Gateway | 107 (lan7 ⚡)   | 108 (lan8)     | `platform-xhci-hcd.1-usb-0:1.3:1.0`   | TFTP via `192.168.107.1`  |
+| 8devices Mango-DVK     | 110 (lan10)    | 109 (lan9 ⚡)   | `platform-xhci-hcd.1-usb-0:1.1.2:1.0` | TFTP via `192.168.110.1`  |
+| 8devices Habanero DVK  | 112 (lan12)    | 111 (lan11 ⚡)  | `platform-xhci-hcd.1-usb-0:1.1.3:1.0` | TFTP via `192.168.112.1`  |
+| BananaPi BPi-R4        | 114 (lan14)    | 113 (lan13 ⚡)  | `platform-xhci-hcd.0-usb-0:2.1.3:1.0` | TFTP via `192.168.114.1`  |
+| Plasma Cloud PA2200    | 115 (lan15 ⚡)  | – (not cabled) | `platform-xhci-hcd.0-usb-0:2.1.2:1.0` | TFTP via `192.168.115.1`  |
 | WD My Book Live        | 116 (lan16 ⚡)  | –              | `platform-xhci-hcd.0-usb-0:2.1.4:1.0` | TFTP via `192.168.116.1`  |
-| BananaPi BPi-R4-Lite   | 118 (lan18)    | 117 (lan17 ⚡)  | `platform-xhci-hcd.1-usb-0:1.1.4:1.0` | TFTP via `192.168.118.1`  |
-| OpenWrt One            | 119 (lan19)    | 120 (lan20 ⚡)  | `platform-xhci-hcd.0-usb-0:1.1.3:1.0` | TFTP via `192.168.119.1`  |
-| BananaPi BPi-R64       | 122 (lan22)    | 121 (lan21 ⚡)  | `platform-xhci-hcd.0-usb-0:2.1.3:1.0` | TFTP via `192.168.122.1`  |
-| Raspberry Pi 5         | 123 (lan23 ⚡)  | –              | `platform-xhci-hcd.0-usb-0:2.3:1.0`   | SD-Mux (`USBSDMuxDevice`) |
+| BananaPi BPi-R4-Lite   | 118 (lan18)    | 117 (lan17 ⚡)  | `platform-xhci-hcd.0-usb-0:2.2:1.0`   | TFTP via `192.168.118.1`  |
+| OpenWrt One            | 119 (lan19)    | 120 (lan20 ⚡)  | `platform-xhci-hcd.0-usb-0:2.3:1.0`   | TFTP via `192.168.119.1`  |
+| BananaPi BPi-R64       | 122 (lan22)    | 121 (lan21 ⚡)  | `platform-xhci-hcd.0-usb-0:2.4:1.0`   | TFTP via `192.168.122.1`  |
+| Raspberry Pi 5         | 123 (lan23 ⚡)  | –              | `platform-xhci-hcd.1-usb-0:1.2:1.0`   | SD-Mux (`USBSDMuxDevice`) |
+| BeagleBone Black       | 124 (lan24 ⚡)  | –              | `platform-xhci-hcd.1-usb-0:1.1.1:1.0` | TFTP via `192.168.124.1`  |
 
 No free ports. The WD My Book Live is powered through a 12 V PoE splitter.
+The BeagleBone Black is in `maintenance:` for bring-up: release images
+need an SD-Mux (not attached yet), the initramfs for TFTP boot isn't in
+OpenWrt yet.
 
 #### Moving
 
@@ -298,13 +304,13 @@ wired).
 
 | Device                | LAN            | WAN          | Serial `ID_PATH`                        | Firmware delivery                  |
 | --------------------- | -------------- | ------------ | --------------------------------------- | ---------------------------------- |
-| IgniteNet SS-W2-AC2600 | 133 (lan1 ⚡)  | –            | `platform-xhci-hcd.1-usb-0:2.1.2:1.0`   | TFTP via `192.168.133.1`           |
+| IgniteNet SS-W2-AC2600 | 133 (lan1 ⚡)  | –            | `platform-xhci-hcd.1-usb-0:2.1.1:1.0`   | TFTP via `192.168.133.1`           |
 | Enterasys WS-AP3710i  | 134 (lan2 ⚡)   | –            | `platform-xhci-hcd.1-usb-0:2.1.3:1.0`   | TFTP via `192.168.134.1`           |
-| Aruba AP-32x          | 136 (lan4)     | 135 (lan3 ⚡) | `platform-xhci-hcd.1-usb-0:2.2:1.0`     | TFTP via `192.168.135.1` (WAN)     |
+| Aruba AP-32x          | 136 (lan4)     | 135 (lan3 ⚡) | `platform-xhci-hcd.1-usb-0:2.1.4:1.0`   | TFTP via `192.168.135.1` (WAN)     |
 | ASUS RT-N16           | 140 (lan8 ⚡)   | 139 (lan7)   | `platform-xhci-hcd.0-usb-0:1.4.3:1.0`   | CFE flashes via `192.168.140.1`    |
 | UniFi Cloud Gateway Fiber | 146 (lan14) | 145 (lan13) | – (not attached)                        | TFTP via `192.168.146.1`           |
-| WatchGuard Firebox M300 | 148 (lan16) | 147 (lan15) | `platform-xhci-hcd.1-usb-0:2.4:1.0`   | TFTP via `192.168.148.1`           |
-| ZyXEL GS1900-8HP B1   | 149 (lan17), its lan2: 150 (lan18) | – | `platform-xhci-hcd.1-usb-0:2.3:1.0`     | TFTP via `192.168.149.1`           |
+| WatchGuard Firebox M300 | 148 (lan16) | 147 (lan15) | `platform-xhci-hcd.1-usb-0:2.3:1.0`   | TFTP via `192.168.148.1`           |
+| ZyXEL GS1900-8HP B1   | 149 (lan17), its lan2: 150 (lan18) | – | `platform-xhci-hcd.1-usb-0:2.2:1.0`     | TFTP via `192.168.149.1`           |
 
 The RT-N16 isn't in `devices:`, and its console's hub
 (hub D on `xhci-hcd.0` `1.4`) is no longer attached. `lan1`'s PoE output was
