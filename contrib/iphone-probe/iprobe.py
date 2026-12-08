@@ -42,6 +42,8 @@ from pathlib import Path
 OK, FAILED, ERROR = 0, 1, 2
 
 DEFAULT_CONFIG = "/etc/iprobe/iprobe.json"
+# Seconds a command gets from the phone
+PHONE_TIMEOUT = 60
 # One profile at a time: joining replaces it, leaving removes it
 PROFILE_ID = "org.openwrt.tests.iprobe.wifi"
 ORGANIZATION = "openwrt-tests"
@@ -262,7 +264,18 @@ def main(argv=None):
         config = load_config(args.config)
         result = COMMANDS[args.command](config, args)
         # The pymobiledevice3 commands are coroutines, `log` is not
-        return asyncio.run(result) if asyncio.iscoroutine(result) else result
+        if not asyncio.iscoroutine(result):
+            return result
+        # pymobiledevice3 waits forever on a phone that doesn't answer; give
+        # up before the driver's SSH timeout (90 s) so the reason gets through
+        return asyncio.run(asyncio.wait_for(result, PHONE_TIMEOUT))
+    except TimeoutError:
+        return reply(
+            ERROR,
+            error=f"phone {config['udid']} didn't answer {args.command} in "
+            f"{PHONE_TIMEOUT}s (rebooted and not unlocked since? usbmuxd "
+            "running? battery?)",
+        )
     except ProbeError as e:
         return reply(ERROR, error=str(e))
     except Exception as e:  # noqa: BLE001 (one JSON reply, whatever happened)
