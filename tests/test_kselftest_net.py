@@ -5,7 +5,9 @@ without a remote end, and a DSA switch's FDB under concurrent updates. Where
 the target declares loop cables (`kselftest_loops`), also the bridge/tc tests
 offloaded to the DSA switch.
 
-Images without the package (all official ones) skip the module."""
+Manual runs only: no target declares the `kselftest` feature, so add
+`kselftest` to the target's `features:` locally to run the module. Images
+without the package (all official ones) skip it too."""
 
 import json
 import re
@@ -14,6 +16,10 @@ import time
 from pathlib import Path
 
 import pytest
+
+# Several hundred parameters: on a device that can't run them they only add
+# noise (errors after a lost console, skips)
+pytestmark = pytest.mark.lg_feature("kselftest")
 
 KSFT = "/usr/libexec/kselftests-net"
 
