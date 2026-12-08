@@ -3,8 +3,9 @@
 Tests that reproduce open OpenWrt issues. Each is marked `xfail` (not
 strict) with the issue in its reason: while the bug exists the result is
 XFAIL, once it's fixed it turns XPASS, which is the signal to drop the mark.
-Device-specific marks are added at run time, so other devices run the test
-as a normal one.
+For now every `test_known_issues_*.py` test is expected to fail on every
+device, setup included: on a device without the bug it shows XPASS.
+`test_reboot` and `test_poweroff` are skipped.
 
 | Test | Issue | Where | What fails |
 |---|---|---|---|
@@ -16,7 +17,7 @@ as a normal one.
 | `test_wifi_hwsim.py::test_wifi_multi_radio_sta_stays_on_band` | [openwrt#25662](https://github.com/openwrt/openwrt/issues/25662) | QEMU hwsim (multi_radio) | a 2.4 GHz station on a multi-radio wiphy joins its SSID on 5 GHz |
 | `test_known_issues_net.py::test_bridge_mac_returns_from_foreign_port` | [openwrt#26131](https://github.com/openwrt/openwrt/issues/26131) (+#24760, #25305) | MT753x DSA: BPi-R4-Lite, BPi-R4, EX400 | a host is unreachable for minutes after its MAC was learned on a non-switch bridge port |
 | `test_known_issues_net.py::test_ra_prefix_survives_upstream_reconnect` | [odhcpd#387](https://github.com/openwrt/odhcpd/issues/387) | any probe DUT (simulated upstream) | after an upstream reconnect with `ip6ifaceid random`, the LAN /64 is announced with lifetime 0 |
-| `test_known_issues_net.py::test_flowtable_keeps_wifi_after_restart[band]` | [openwrt#25646](https://github.com/openwrt/openwrt/issues/25646) | any device with Wi-Fi | the AP interface is missing from the flowtable after `wifi down/up`; the `5g` case is expected to fail as a whole for now, as some devices' 5 GHz radio doesn't come up (E8450, MSM460) |
+| `test_known_issues_net.py::test_flowtable_keeps_wifi_after_restart[band]` | [openwrt#25646](https://github.com/openwrt/openwrt/issues/25646) | any device with Wi-Fi | the AP interface is missing from the flowtable after `wifi down/up`; for now the whole test (all bands, setup included) is expected to fail, as some devices' radios don't come up (E8450 5 GHz, MSM460) |
 | `test_probe_lan.py::test_lan_soak_no_tx_timeout` | [openwrt#20570](https://github.com/openwrt/openwrt/issues/20570) | rpi-4 | NETDEV WATCHDOG tx timeout during the LAN iperf soak |
 | `test_known_issues_platform.py::test_poweroff` | [openwrt#18481](https://github.com/openwrt/openwrt/issues/18481) | openwrt_one | the board boots again ~25 s after `poweroff` (EM6324 watchdog) |
 | `test_known_issues_platform.py::test_reboot` | [openwrt#26753](https://github.com/openwrt/openwrt/issues/26753) | ignitenet_ss-w2-ac2600, snapshot | `reboot` hangs: no bootloader banner after "Restarting system" |

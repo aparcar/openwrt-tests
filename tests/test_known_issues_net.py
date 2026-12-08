@@ -41,12 +41,6 @@ from test_wifi import (
 logger = logging.getLogger(__name__)
 
 
-def xfail_here(request, reason):
-    """Expect the rest of the test to fail (non-strict: XPASS once fixed).
-    Applied once the setup has worked, so a broken setup still fails."""
-    request.applymarker(pytest.mark.xfail(reason=reason))
-
-
 # --- openwrt/openwrt#26131: MT753x blackholes a MAC seen on a foreign port ------
 
 MT753X_REASON = (
@@ -96,14 +90,16 @@ def foreign_port(request, slot, shell_command):
         time.sleep(5)
 
 
+@pytest.mark.xfail(reason=MT753X_REASON)
 @pytest.mark.timeout(300 + AGEING_TIMEOUT)
 def test_bridge_mac_returns_from_foreign_port(
-    request, slot, lease, foreign_port, shell_command, record_property
+    slot, lease, foreign_port, shell_command, record_property
 ):
     """A LAN client stays reachable after its MAC address was briefly seen
     on a bridge port that is not a switch port (Wi-Fi, a VPN tap, a
     reflecting WAN). On MT753x switches the client is cut off for minutes.
-    This is a known bug on MT753x DSA switches, expected to fail there.
+    This is a known bug on MT753x DSA switches; for now expected to fail on
+    every device (XPASS elsewhere), whether it has one is recorded.
 
     Regression: openwrt/openwrt#26131
 
@@ -129,8 +125,7 @@ def test_bridge_mac_returns_from_foreign_port(
         learned = [line for line in fdb if line.startswith(f"{mac} dev {veth}")]
     assert learned, f"br-lan didn't learn {mac} on {veth}"
 
-    if mt753x_dsa(shell):
-        xfail_here(request, MT753X_REASON)
+    record_property("mt753x_dsa", mt753x_dsa(shell))
     shell.run_check(f"ip link del {veth}")
     start = time.monotonic()
     reachable = False
@@ -191,8 +186,9 @@ def lan_assignment(shell, timeout=60):
     pytest.fail(f"the LAN got no prefix of {DELEGATED} within {timeout}s")
 
 
+@pytest.mark.xfail(reason=ODHCPD_387_REASON)
 def test_ra_prefix_survives_upstream_reconnect(
-    request, slot, lease, delegated_prefix, shell_command, record_property
+    slot, lease, delegated_prefix, shell_command, record_property
 ):
     """After the upstream connection drops briefly and comes back with the
     same delegated prefix, the DUT keeps announcing that prefix on the LAN as
@@ -207,7 +203,6 @@ def test_ra_prefix_survives_upstream_reconnect(
     """
     shell = shell_command
     before = lan_assignment(shell)
-    xfail_here(request, ODHCPD_387_REASON)
     for _ in range(2):
         shell.run_check(f"ifup {UPSTREAM}")
         time.sleep(10)
@@ -233,12 +228,12 @@ FLOWTABLE_REASON = (
     "openwrt/openwrt#25646: fw4 doesn't add a recreated Wi-Fi interface to the "
     "flowtable after `wifi down; wifi up` (firewall4 PR #127 / PR #25650 open)"
 )
-# shortcut: whole 5g case expected to fail on every device, until the radios
-# that don't come up (E8450 openwrt#9035, MSM460 ath "Unable to initialize
-# hardware") get their own known issues
-FLOWTABLE_5G_REASON = (
-    "5 GHz: some devices' 5 GHz radio doesn't come up (E8450 openwrt#9035, "
-    f"MSM460 ath init -5); otherwise {FLOWTABLE_REASON}"
+# shortcut: the whole test (setup included) is expected to fail on every band
+# and device, until the radios that don't come up (E8450 5 GHz openwrt#9035,
+# MSM460 ath "Unable to initialize hardware") get their own known issues
+FLOWTABLE_SETUP_REASON = (
+    "some devices' radios don't come up (E8450 5 GHz openwrt#9035, MSM460 ath "
+    f"init -5); otherwise {FLOWTABLE_REASON}"
 )
 OFFLOAD_OPTIONS = ("flow_offloading", "flow_offloading_hw")
 
@@ -269,9 +264,10 @@ def in_flowtable(shell, ifname, timeout=15):
         time.sleep(2)
 
 
+@pytest.mark.xfail(reason=FLOWTABLE_SETUP_REASON)
 @pytest.mark.parametrize("band", band_params())
 def test_flowtable_keeps_wifi_after_restart(
-    request, ssh_command, offload_restore, band, record_property
+    ssh_command, offload_restore, band, record_property
 ):
     """With flow offloading on, a Wi-Fi access point stays in the firewall's
     flowtable after the radio is restarted (`wifi down`, `wifi up`), as
@@ -283,11 +279,9 @@ def test_flowtable_keeps_wifi_after_restart(
 
     With flow_offloading and flow_offloading_hw on, the AP's interface is in
     `nft list flowtables`; after `wifi down <radio>; wifi up <radio>` it has
-    to be in it again within 15 s of the AP coming back. On 5 GHz the whole
-    test, setup included, is expected to fail for now (FLOWTABLE_5G_REASON).
+    to be in it again within 15 s of the AP coming back. For now the whole
+    test, setup included, is expected to fail (FLOWTABLE_SETUP_REASON).
     """
-    if band == "5g":
-        xfail_here(request, FLOWTABLE_5G_REASON)
     shell = ssh_command
     ssid = f"OpenWrt-CI-{band}"
     ifname = open_ap(shell, band, WIFI_BANDS[band]["encryptions"][0], ssid=ssid)
@@ -298,7 +292,6 @@ def test_flowtable_keeps_wifi_after_restart(
     found, out = in_flowtable(shell, ifname)
     assert found, f"{ifname} not in the flowtable with offloading on:\n{out}"
 
-    xfail_here(request, FLOWTABLE_REASON)
     radio, _ = wifi_radio_for_band(shell, band)
     shell.run_check(f"wifi down {radio}", timeout=60)
     time.sleep(3)

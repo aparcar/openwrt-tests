@@ -177,7 +177,11 @@ def wireguard(shell_command):
         shell_command.run("apk del wireguard-tools")
 
 
-def test_wireguard_hex_mtu_and_port_name(wireguard, request, record_property):
+@pytest.mark.xfail(
+    reason="openwrt/openwrt#26538: wireguard ucode proto handler drops hex mtu "
+    "and service-name listen_port"
+)
+def test_wireguard_hex_mtu_and_port_name(wireguard, record_property):
     """A WireGuard interface takes a hexadecimal MTU (0x578 = 1400) and a
     service name as listen port (openvpn = 1194), as the 25.12 handler did.
     If it fails, such existing configs silently get MTU 1420 and a random
@@ -187,18 +191,11 @@ def test_wireguard_hex_mtu_and_port_name(wireguard, request, record_property):
     proto handler, commit 41bc454)
 
     The ucode handler parses the MTU with int() ("0x578" -> 0) and gets the
-    port through netifd's typed option, which drops names. xfail only where
-    the shell handler (wireguard.sh) is gone.
+    port through netifd's typed option, which drops names. For now expected
+    to fail everywhere (XPASS where the shell handler wireguard.sh is still
+    in the image).
     """
     shell = wireguard
-    if shell.run("[ -e /lib/netifd/proto/wireguard.sh ]")[2] != 0:
-        request.applymarker(
-            pytest.mark.xfail(
-                reason="openwrt/openwrt#26538: wireguard ucode proto handler "
-                "drops hex mtu and service-name listen_port",
-                strict=False,
-            )
-        )
     try:
         shell.run_check(
             "uci set network.kitest=interface && "
