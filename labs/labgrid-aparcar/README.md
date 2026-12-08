@@ -334,9 +334,10 @@ each port's on/off state across a reboot of the switch.
 
 | Device                | LAN          | WAN        | Serial `ID_PATH`                      | Firmware delivery         |
 | --------------------- | ------------ | ---------- | ------------------------------------- | ------------------------- |
+| TP-Link TL-WDR3600 v1 | 130 (lan6)   | 129 (lan5 ⚡) | `platform-xhci-hcd.1-usb-0:2.4:1.0` | TFTP via `192.168.130.1`  |
 | RIPE Atlas v5         | 132 (lan8 ⚡) | –          | `platform-xhci-hcd.1-usb-0:1.3:1.0`   | TFTP via `192.168.132.1`  |
 
-Not in `devices:`. Switch 2 is being turned into the switch for external,
+The RIPE Atlas is not in `devices:`. Switch 2 is being turned into the switch for external,
 PoE-only devices (access points and the like).
 
 Notes:

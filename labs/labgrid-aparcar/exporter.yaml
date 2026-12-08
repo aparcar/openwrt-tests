@@ -96,25 +96,24 @@ labgrid-aparcar-plasmacloud_pa2200:
     match:
       ID_PATH: platform-xhci-hcd.0-usb-0:2.1.2:1.0
 
-## FIXME: not wired. Its console (the ID_PATH below) now belongs to the
-## BeagleBone Black; give it a free port before adding it to lab.yaml.
+## Switch 2 lan6 (LAN) and lan5 (WAN, PoE: powered over its WAN port)
 labgrid-aparcar-tplink_tl-wdr3600-v1:
   wan:
     cls: NetworkInterface
-    ifname: vlan128
+    ifname: vlan129
   NetworkService:
-    address: 192.168.1.1%vlan127
+    address: 192.168.1.1%vlan130
     username: root
   PDUDaemonPort:
     host: localhost:16421
-    index: 3
+    index: 5
     pdu: labgrid-switch-2
   TFTPProvider:
-    external: tftp://192.168.127.1/tplink_tl-wdr3600-v1/
+    external: tftp://192.168.130.1/tplink_tl-wdr3600-v1/
     internal: /srv/tftp/tplink_tl-wdr3600-v1/
   USBSerialPort:
     match:
-      ID_PATH: platform-xhci-hcd.1-usb-0:1.1.1:1.0
+      ID_PATH: platform-xhci-hcd.1-usb-0:2.4:1.0
 
 ## Switch 1 lan14 (LAN) and lan13 (WAN, PoE: powered over its WAN port)
 labgrid-aparcar-bananapi_bpi-r4:
