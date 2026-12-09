@@ -15,6 +15,23 @@ import pytest
 from conftest import ubus_call
 from kernel_log import kernel_errors
 
+# The generic UBI auto-attach patch (490-ubi-auto-attach-mtd-device-named-
+# ubi-or-data-on-boot) probes any partition named "data"; on the mango that
+# is a 1 MiB SPI-NOR partition without UBI, so every boot logs this
+MANGO_UBI_REASON = (
+    "8devices Mango-DVK: mtd11 is the SPI-NOR 'data' partition "
+    "(ipq6010-mango-dvk.dts), which the UBI auto-attach patch probes on every "
+    "boot (flash or TFTP initramfs alike); it holds no UBI on this board"
+)
+
+# Kernel log errors known on one device (profile): (pattern, xfail reason)
+KNOWN_KERNEL_ERRORS = {
+    "8devices_mango-dvk": (
+        r"UBI error: no valid UBI magic found inside mtd11$",
+        MANGO_UBI_REASON,
+    ),
+}
+
 
 def test_shell(shell_command):
     """The firmware boots to a working shell on the serial console.
@@ -52,14 +69,23 @@ def test_ssh(ssh_command):
     ssh_command.run_check("true")
 
 
-def test_kernel_errors(ssh_command):
+def test_kernel_errors(env, ssh_command, request):
     """The kernel log after boot has no critical errors (oopses, panics,
     driver or filesystem failures), which point to hardware support that is
     broken in this firmware.
 
     Patterns live in kernel_log.py, shared with test_sysupgrade. Runs right
-    after boot, so it checks the boot and not what later tests did."""
+    after boot, so it checks the boot and not what later tests did.
+
+    A known error of one device is xfail (not strict) for that device only,
+    and only if it is the only error, so any other error still fails."""
     errors_found = kernel_errors(ssh_command.run_check("dmesg"))
+
+    profile = (env.config.data.get("openwrt") or {}).get("profile")
+    if known := KNOWN_KERNEL_ERRORS.get(profile):
+        pattern, reason = known
+        if not [line for line in errors_found if not re.search(pattern, line)]:
+            request.node.add_marker(pytest.mark.xfail(reason=reason, strict=False))
 
     assert not errors_found, (
         f"Critical errors found in kernel log: {errors_found[:5]}"
