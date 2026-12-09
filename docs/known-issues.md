@@ -9,7 +9,6 @@ device, setup included: on a device without the bug it shows XPASS.
 
 | Test | Issue | Where | What fails |
 |---|---|---|---|
-| `test_known_issues_userspace.py::test_dnsmasq_survives_reloads` | [openwrt#25409](https://github.com/openwrt/openwrt/issues/25409) | any device, QEMU | `dnsmasq reload` with a changed config kills the jailed instance (SIGHUP races ujail); procd gives up after 5 crashes and DHCP/DNS stay down |
 | `test_known_issues_userspace.py::test_dnsmasq_dhcp_range_without_dhcpv4` | [openwrt#25067](https://github.com/openwrt/openwrt/issues/25067) | any device, QEMU | a `config dhcp` section without `dhcpv4 'server'` silently gets no `dhcp-range` |
 | `test_known_issues_userspace.py::test_firewall_stop_keeps_foreign_tables` | [openwrt#11620](https://github.com/openwrt/openwrt/issues/11620) | firewall4 images, QEMU | `service firewall stop` runs `fw4 flush` and deletes other packages' nft tables |
 | `test_known_issues_userspace.py::test_wireguard_hex_mtu_and_port_name` | [openwrt#26538](https://github.com/openwrt/openwrt/issues/26538) | main (ucode wireguard handler) | a hex `mtu` (0x578) and a service-name `listen_port` (openvpn) are not applied |

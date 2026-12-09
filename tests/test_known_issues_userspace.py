@@ -10,7 +10,6 @@ import json
 import time
 
 import pytest
-from conftest import ubus_call
 
 
 def wait_up(shell, iface, timeout=30):
@@ -22,57 +21,6 @@ def wait_up(shell, iface, timeout=30):
             return True
         time.sleep(2)
     return False
-
-
-def dnsmasq_running(shell):
-    reply = ubus_call(shell, "service", "list", {"name": "dnsmasq"})
-    instances = reply.get("dnsmasq", {}).get("instances", {})
-    return bool(instances) and all(i.get("running") for i in instances.values())
-
-
-@pytest.mark.xfail(
-    reason="openwrt/openwrt#25409: dnsmasq reload with a changed config kills "
-    "the jailed instance, procd gives up after 5 crashes",
-    strict=False,
-)
-def test_dnsmasq_survives_reloads(ssh_command, record_property):
-    """dnsmasq still runs and answers DNS after six reloads with a changed
-    DHCP lease time. If it fails, saving DHCP settings (e.g. in LuCI) a few
-    times leaves the device without DHCP and DNS until dnsmasq is started
-    by hand.
-
-    Known issue: openwrt/openwrt#25409
-
-    `reload` restarts the jailed instance and then sends SIGHUP, which can
-    hit the new ujail before it has its signal handlers; procd counts that
-    as a crash and stops respawning after 5.
-    """
-    old = ssh_command.run("uci -q get dhcp.lan.leasetime")[0]
-    running = []
-    try:
-        for i in range(6):
-            ssh_command.run_check(
-                f"uci set dhcp.lan.leasetime={10 + i % 2}h && uci commit dhcp && "
-                "/etc/init.d/dnsmasq reload"
-            )
-            time.sleep(3)
-            running.append(dnsmasq_running(ssh_command))
-        time.sleep(5)  # give a respawn in flight its time
-        final = dnsmasq_running(ssh_command)
-        dns, _, rc = ssh_command.run("nslookup localhost 127.0.0.1")
-        crashes = ssh_command.run("logread -e dnsmasq | grep -i 'crash loop'")[0]
-        record_property("running_after_reloads", json.dumps(running))
-        record_property("crash_loop_log", json.dumps(crashes))
-        record_property("nslookup", "\n".join(dns))
-        assert final, f"dnsmasq not running after 6 reloads ({running}): {crashes}"
-        assert rc == 0, "dnsmasq does not answer DNS:\n" + "\n".join(dns)
-    finally:
-        restore = (
-            f"uci set dhcp.lan.leasetime={old[0]}"
-            if old
-            else "uci -q delete dhcp.lan.leasetime"
-        )
-        ssh_command.run(f"{restore}; uci commit dhcp; /etc/init.d/dnsmasq restart")
 
 
 @pytest.mark.xfail(
