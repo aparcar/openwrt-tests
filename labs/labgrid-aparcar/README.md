@@ -195,7 +195,7 @@ flowchart LR
   SW ---|"lan24 LAN ⚡ (5 V splitter)"| d23["BeagleBone Black"]
   SW3 ---|"lan3 WAN ⚡ · lan4 LAN"| d15["Aruba AP-32x"]
   SW3 ---|"lan5 WAN ⚡ (splitter) · lan6 LAN"| d24["TP-Link TL-WDR3600 v1"]
-  SW3 ---|"lan7 WAN · lan8 LAN ⚡"| d16["ASUS RT-N16"]
+  SW3 ---|"lan7 WAN ⚡ · lan8 LAN"| d16["ASUS RT-N16"]
   SW3 ---|"lan1 LAN ⚡"| d17["IgniteNet SS-W2-AC2600"]
   SW3 ---|"lan2 LAN ⚡"| d19["Enterasys WS-AP3710i"]
   SW3 ---|"lan13 WAN · lan14 LAN (strip 3)"| d20["UniFi Cloud Gateway Fiber"]
@@ -237,6 +237,7 @@ flowchart LR
   X0 -->|"1.2"| a5["Raspberry Pi 3B"]
   X0 -->|"1.3.1"| m1["USB-SD-Mux<br/>Raspberry Pi 3B SD"]
   X0 -->|"1.4"| p1["iPhone probe"]
+  X0 -->|"2.1.1"| c1["ASUS RT-N16"]
   X0 -->|"2.1.2"| c2["RIPE Atlas v5"]
   X0 -->|"2.1.3"| c3["BPi-R4"]
   X0 -->|"2.1.4"| c4["WD My Book Live"]
@@ -261,7 +262,7 @@ flowchart LR
   class m1,m2,m3 mux
 ```
 
-Free: `xhci-hcd.0` `2.1.1`, `xhci-hcd.1` `1.4`, `2.1.2`, `2.5`–`2.7`. The
+Free: `xhci-hcd.1` `1.4`, `2.1.2`, `2.5`–`2.7`. The
 UniFi Cloud Gateway Fiber has no console attached. The Android probe was on
 `xhci-hcd.0` `2.4` (now the BPi-R64); its new port isn't recorded.
 
@@ -317,14 +318,13 @@ lan15 and console went to the RIPE Atlas).
 | Enterasys WS-AP3710i  | 134 (lan2 ⚡)   | –            | `platform-xhci-hcd.1-usb-0:2.1.3:1.0`   | TFTP via `192.168.134.1`           |
 | Aruba AP-32x          | 136 (lan4)     | 135 (lan3 ⚡) | `platform-xhci-hcd.1-usb-0:2.1.4:1.0`   | TFTP via `192.168.135.1` (WAN)     |
 | TP-Link TL-WDR3600 v1 | 138 (lan6)     | 137 (lan5 ⚡) | `platform-xhci-hcd.1-usb-0:2.4:1.0`     | TFTP via `192.168.138.1`           |
-| ASUS RT-N16           | 140 (lan8 ⚡)   | 139 (lan7)   | `platform-xhci-hcd.0-usb-0:1.4.3:1.0`   | CFE flashes via `192.168.140.1`    |
+| ASUS RT-N16           | 140 (lan8)     | 139 (lan7 ⚡) | `platform-xhci-hcd.0-usb-0:2.1.1:1.0`   | CFE flashes via `192.168.140.1`    |
 | UniFi Cloud Gateway Fiber | 146 (lan14) | 145 (lan13) | – (not attached)                        | TFTP via `192.168.146.1`           |
 | WatchGuard Firebox M300 | 148 (lan16) | 147 (lan15) | none (went to the LGS352MPC)          | TFTP via `192.168.148.1`           |
 | ZyXEL GS1900-8HP B1   | 149 (lan17), its lan2: 150 (lan18) | – | `platform-xhci-hcd.1-usb-0:2.2:1.0`     | TFTP via `192.168.149.1`           |
 | Linksys LGS352MPC     | 151 (lan19)    | –            | `platform-xhci-hcd.1-usb-0:2.3:1.0`     | TFTP via `192.168.151.1`           |
 
-The RT-N16 isn't in `devices:`, and its console's hub
-(hub D on `xhci-hcd.0` `1.4`) is no longer attached. `lan1`'s PoE output was
+`lan1`'s PoE output was
 broken earlier (it classified a powered device but never switched power on);
 on 2026-12-05 it delivered power to the IgniteNet (class 4).
 
