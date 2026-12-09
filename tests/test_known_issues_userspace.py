@@ -1,5 +1,6 @@
 """Known, still-open upstream bugs in OpenWrt's userspace services (dnsmasq,
-firewall4, wireguard-tools, map, procd), reproduced on any device, QEMU included.
+firewall4, wireguard-tools, map, procd, ucode), reproduced on any device, QEMU
+included.
 
 Each test is marked xfail (not strict) with the upstream issue in its
 reason: the CI documents the bug while it is open and shows XPASS once
@@ -7,6 +8,7 @@ upstream fixes it, which is the cue to drop the mark.
 """
 
 import json
+import re
 import time
 
 import pytest
@@ -314,3 +316,58 @@ def test_procd_stop_between_fork_and_exec(ssh_command, request, record_property)
             f"for (let i = 0; i < 500; i++) u.call('service', 'delete', "
             f"{{ name: '{prefix}' + i }});\""
         )
+
+
+def xfail_ucode_fd_leak(shell, request):
+    """xfail on the releases whose ucode keeps every include()d source file
+    open (25.12.0 to 25.12.6); main and openwrt-25.12 have the fix
+    ("ucode: close source files after their compilation")."""
+    release = "".join(shell.run_check(". /etc/openwrt_release; echo $DISTRIB_RELEASE"))
+    if re.fullmatch(r"25\.12\.[0-6]", release):
+        request.applymarker(
+            pytest.mark.xfail(
+                reason="openwrt/openwrt#24598: ucode keeps include()d files open "
+                "until the render ends (EMFILE)",
+                strict=False,
+            )
+        )
+
+
+def test_fw4_render_with_few_fds(ssh_command, request, record_property):
+    """firewall4 renders its ruleset with only 16 file descriptors. If it
+    fails, ucode leaks one fd per include()d template, and `fw4 reload`
+    with a large config (many zones, reflected redirects) dies with
+    "No file descriptors available".
+
+    Known issue: openwrt/openwrt#24598 (xfail on 25.12.0 to 25.12.6)
+
+    The default config needs 4 fds with the fix and ~64 without it.
+    """
+    if ssh_command.run("[ -x /sbin/fw4 ]")[2] != 0:
+        pytest.skip("no firewall4 in this image")
+    xfail_ucode_fd_leak(ssh_command, request)
+    _, err, rc = ssh_command.run(
+        "ulimit -n 16; ACTION=print utpl -S /usr/share/firewall4/main.uc >/dev/null"
+    )
+    record_property("stderr", "\n".join(err))
+    assert rc == 0, f"fw4 render failed with ulimit -n 16: {err[:3]}"
+
+
+def test_rpcd_reload_keeps_fds(ssh_command, request, record_property):
+    """`/etc/init.d/rpcd reload` doesn't leave open files behind in rpcd.
+    If it fails, rpcd's ucode plugins (e.g. LuCI's) leak their source files
+    on every reload until rpcd runs out of file descriptors.
+
+    Known issue: openwrt/openwrt#24598 (xfail on 25.12.0 to 25.12.6)
+    """
+    xfail_ucode_fd_leak(ssh_command, request)
+    count = "ls /proc/$(pidof rpcd)/fd | wc -l"
+    before = int(ssh_command.run_check(count)[0])
+    for _ in range(5):
+        ssh_command.run_check(
+            "/etc/init.d/rpcd reload; sleep 3; ubus -t 15 wait_for session"
+        )
+    after = int(ssh_command.run_check(count)[0])
+    files = ssh_command.run("ls -l /proc/$(pidof rpcd)/fd | grep -F .uc")[0]
+    record_property("rpcd_fds", f"{before} -> {after}")
+    assert after <= before + 1, f"rpcd fds {before} -> {after} after 5 reloads: {files}"
