@@ -214,7 +214,10 @@ bus 3 is `xhci-hcd.1`). The labels are the `ID_PATH` port numbers.
 Most consoles are CH340-family adapters: `ch341` (`ttyUSB`, matched with
 `@port_number: 0`) or CH343/CH9102 `cdc_acm` (`ttyACM`). The OpenWrt One
 and the BPi-R4-Lite have their own LGT8F328P `cdc_acm` console (with an HID
-interface), the USG a PL2303.
+interface), the USG a PL2303. The CH343/CH9102 adapters are matched by
+their `ID_SERIAL_SHORT`, so they can move to another port; the others have
+no unique serial (`ch341`, PL2303, the LGT8F328P's `0000`) and stay on
+their `ID_PATH`.
 
 ```mermaid
 flowchart LR
