@@ -278,10 +278,30 @@ labgrid-aparcar-watchguard_firebox-m300:
   TFTPProvider:
     external: tftp://192.168.148.1/watchguard_firebox-m300/
     internal: /srv/tftp/watchguard_firebox-m300/
+  ## FIXME: its console (xhci-hcd.1 2.3) went to the Linksys LGS352MPC while
+  ## the M300's serial connector is broken; add a USBSerialPort when fixed
+
+## Linksys LGS352MPC (48 PoE+ ports), for bring-up: OpenWrt supports only
+## the LGS352C, whose initramfs the target file boots; in lab.yaml's
+## maintenance so the agent leaves it alone. Powered from the power
+## strip (the first socket; the strip counts from 0), console on the M300's
+## former adapter, switch 3 lan19. The stock firmware is at 192.168.1.251.
+labgrid-aparcar-linksys_lgs352mpc:
+  NetworkService:
+    address: 192.168.1.1%vlan151
+    username: root
+  TFTPProvider:
+    external: tftp://192.168.151.1/linksys_lgs352mpc/
+    internal: /srv/tftp/linksys_lgs352mpc/
+  PDUDaemonPort:
+    host: localhost:16421
+    index: 0
+    pdu: labgrid-strip-1
   USBSerialPort:
     match:
       '@port_number': '0'
       ID_PATH: platform-xhci-hcd.1-usb-0:2.3:1.0
+    speed: 115200
 
 ## ZyXEL GS1900-8HP B1: its lan1 on switch 3 lan17, its lan2 on lan18
 ## (vlan150, for switch tests; no resource yet); powered from the power

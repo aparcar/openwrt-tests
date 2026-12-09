@@ -1,0 +1,46 @@
+## Linksys LGS352MPC: RTL9311, 128M SPI NAND, 48x 1G PoE+ (RTL8238B behind
+## a Nuvoton M0516 MCU), console on the RJ45 port (115200 8N1). Not
+## supported by OpenWrt; boots the initramfs of the LGS352C (same SoC and
+## flash, no PoE) from U-Boot over TFTP.
+## shortcut: profile and U-Boot prompt guessed from the LGS352C and the
+## LGS328MPC v2, fix them once it boots or gets its own profile.
+openwrt:
+  name: Linksys LGS352MPC
+  target: realtek-rtl931x_nand
+  profile: linksys_lgs352c
+targets:
+  main:
+    resources:
+      RemotePlace:
+        name: !template "$LG_PLACE"
+    drivers:
+      PDUDaemonDriver: {}
+      TFTPProviderDriver: {}
+      SerialDriver:
+        txdelay: 0.01
+      UBootDriver:
+        ## Linksys U-Boot only stops on the key sequence "acp"
+        autoboot: "Enter correct key to stop autoboot"
+        interrupt: "acp"
+        prompt: 'RTL93\d\d# '
+        init_commands:
+          - rtk network on
+          - tftpboot
+        boot_command: bootm
+      ShellDriver:
+        prompt: 'root@[\w()]+:[^ ]+ '
+        login_prompt: Please press Enter to activate this console.
+        await_login_timeout: 15
+        login_timeout: 120
+        post_login_settle_time: 5
+        username: root
+      UBootTFTPStrategy: {}
+      SSHDriver:
+        connection_timeout: 120.0
+        explicit_scp_mode: True
+
+images:
+  root: !template $LG_IMAGE
+
+imports:
+  - ../strategies/tftpstrategy.py

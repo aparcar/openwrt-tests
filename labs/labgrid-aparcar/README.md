@@ -98,6 +98,9 @@ the switch does.
   nothing on it). Index 2 powers the ZyXEL GS1900-8HP B1
   (`zyxel_gs1900-8hp-b1`).
   Index 1 powers the WatchGuard Firebox M300 (`watchguard_firebox-m300`).
+  Index 0 powers the Linksys LGS352MPC (`linksys_lgs352mpc`, bring-up only:
+  OpenWrt supports only the LGS352C; console on the M300's former
+  adapter, `xhci-hcd.1` `2.3`, while the M300's connector is broken).
 - Authentication must stay disabled on the strip (`shelly_gen2` doesn't
   support it), and it needs a fixed address (DHCP reservation).
 
@@ -198,6 +201,7 @@ flowchart LR
   SW3 ---|"lan13 WAN · lan14 LAN (strip 3)"| d20["UniFi Cloud Gateway Fiber"]
   SW3 ---|"lan15 WAN · lan16 LAN (strip 1)"| d22["WatchGuard Firebox M300"]
   SW3 ---|"lan17 LAN · lan18 its lan2 (strip 2)"| d21["ZyXEL GS1900-8HP B1"]
+  SW3 ---|"lan19 LAN (strip 0)"| d25["Linksys LGS352MPC"]
 ```
 
 ### USB (serial consoles and SD-Muxes)
@@ -250,7 +254,7 @@ flowchart LR
   X1 -->|"2.1.3"| d2["Enterasys WS-AP3710i"]
   X1 -->|"2.1.4"| d3["Aruba AP-32x"]
   X1 -->|"2.2"| d4["ZyXEL GS1900-8HP B1"]
-  X1 -->|"2.3"| d5["WatchGuard Firebox M300"]
+  X1 -->|"2.3"| d5["Linksys LGS352MPC<br/>(was M300's)"]
   X1 -->|"2.4"| d6["TP-Link TL-WDR3600 v1"]
 
   classDef mux fill:#eef,stroke:#669
@@ -315,8 +319,9 @@ lan15 and console went to the RIPE Atlas).
 | TP-Link TL-WDR3600 v1 | 138 (lan6)     | 137 (lan5 ⚡) | `platform-xhci-hcd.1-usb-0:2.4:1.0`     | TFTP via `192.168.138.1`           |
 | ASUS RT-N16           | 140 (lan8 ⚡)   | 139 (lan7)   | `platform-xhci-hcd.0-usb-0:1.4.3:1.0`   | CFE flashes via `192.168.140.1`    |
 | UniFi Cloud Gateway Fiber | 146 (lan14) | 145 (lan13) | – (not attached)                        | TFTP via `192.168.146.1`           |
-| WatchGuard Firebox M300 | 148 (lan16) | 147 (lan15) | `platform-xhci-hcd.1-usb-0:2.3:1.0`   | TFTP via `192.168.148.1`           |
+| WatchGuard Firebox M300 | 148 (lan16) | 147 (lan15) | none (went to the LGS352MPC)          | TFTP via `192.168.148.1`           |
 | ZyXEL GS1900-8HP B1   | 149 (lan17), its lan2: 150 (lan18) | – | `platform-xhci-hcd.1-usb-0:2.2:1.0`     | TFTP via `192.168.149.1`           |
+| Linksys LGS352MPC     | 151 (lan19)    | –            | `platform-xhci-hcd.1-usb-0:2.3:1.0`     | TFTP via `192.168.151.1`           |
 
 The RT-N16 isn't in `devices:`, and its console's hub
 (hub D on `xhci-hcd.0` `1.4`) is no longer attached. `lan1`'s PoE output was
