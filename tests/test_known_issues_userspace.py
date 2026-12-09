@@ -1,5 +1,5 @@
 """Known, still-open upstream bugs in OpenWrt's userspace services (dnsmasq,
-firewall4, wireguard-tools, map), reproduced on any device, QEMU included.
+firewall4, wireguard-tools, map, procd), reproduced on any device, QEMU included.
 
 Each test is marked xfail (not strict) with the upstream issue in its
 reason: the CI documents the bug while it is open and shows XPASS once
@@ -244,4 +244,73 @@ def test_map_t_applies_mtu(map_t, record_property):
             "uci -q delete network.kitest_br; uci commit network; reload_config; "
             "sleep 3; [ -d /sys/class/net/map-kitest ] && "
             "echo del map-kitest > /proc/net/nat46/control"
+        )
+
+
+# Releases whose procd lacks e2010df98d + 511952252e (fixed on main since
+# 56d9cd66a8, procd 2026-09-22)
+PROCD_FORK_SIGNAL_RELEASES = ("24.10", "25.12")
+
+
+def test_procd_stop_between_fork_and_exec(ssh_command, request, record_property):
+    """procd stops a service instance with SIGTERM even when the stop comes
+    right after the start, while the instance is still between fork() and
+    exec(). 500 throwaway services are added and deleted at once over ubus;
+    none may log procd's shutdown line or need a SIGKILL. If it fails, a
+    quickly restarted service (e.g. unbound at boot) logs a fake
+    "procd: - shutdown -", ignores the stop and is killed 5 s later, so it
+    is down for that long.
+
+    Known issue: openwrt/openwrt#26003 (24.10 and 25.12 only: the child
+    runs procd's SIGTERM handler; fixed on main by procd e2010df98d and
+    511952252e). On snapshot this is a plain regression test.
+    """
+    release = ssh_command.run_check(". /etc/openwrt_release; echo $DISTRIB_RELEASE")
+    record_property("release", "\n".join(release))
+    if release and release[0].startswith(PROCD_FORK_SIGNAL_RELEASES):
+        request.applymarker(
+            pytest.mark.xfail(
+                reason="openwrt/openwrt#26003: procd runs its SIGTERM handler "
+                "in a child stopped between fork and exec",
+                strict=False,
+            )
+        )
+    if ssh_command.run("ucode -e \"require('ubus')\"")[2] != 0:
+        pytest.skip("no ucode with the ubus module in this image")
+    prefix = "kitest_procd_"
+    loop = (
+        "let u = require('ubus').connect(); for (let i = 0; i < 500; i++) { "
+        f"u.call('service', 'set', {{ name: '{prefix}' + i, instances: "
+        "{ i: { command: [ '/bin/sleep', '600' ] } } }); "
+        f"u.call('service', 'delete', {{ name: '{prefix}' + i }}); }}"
+    )
+    try:
+        # Only the lines logged from now on (the ring buffer may wrap)
+        ssh_command.run_check(
+            "logread -f </dev/null > /tmp/kitest_procd.log 2>&1 & echo $! > /tmp/kitest_procd.pid"
+        )
+        time.sleep(1)
+        ssh_command.run_check(f'ucode -e "{loop}"', timeout=240)
+        time.sleep(8)  # procd sends SIGKILL term_timeout (5 s) after a stop
+        ssh_command.run("kill $(cat /tmp/kitest_procd.pid)")
+        log = ssh_command.run("cat /tmp/kitest_procd.log")[0]
+        shutdowns = [line for line in log if "procd: - shutdown -" in line]
+        kills = [line for line in log if "not stopped on SIGTERM" in line]
+        left = ssh_command.run("ps w | grep -c '[s]leep 600'")[0]
+        record_property("shutdown_lines", len(shutdowns))
+        record_property("sigkills", len(kills))
+        record_property("sleep_left", "\n".join(left))
+        record_property("log_excerpt", "\n".join((shutdowns + kills)[:10]))
+        assert not shutdowns and not kills, (
+            f"{len(shutdowns)} of 500 stops logged procd's shutdown line, "
+            f"{len(kills)} needed SIGKILL: {(shutdowns + kills)[:4]}"
+        )
+        assert left == ["0"], f"instances left running: {left}"
+    finally:
+        ssh_command.run(
+            "kill $(cat /tmp/kitest_procd.pid) 2>/dev/null; "
+            "rm -f /tmp/kitest_procd.log /tmp/kitest_procd.pid; "
+            "ucode -e \"let u = require('ubus').connect(); "
+            f"for (let i = 0; i < 500; i++) u.call('service', 'delete', "
+            f"{{ name: '{prefix}' + i }});\""
         )
