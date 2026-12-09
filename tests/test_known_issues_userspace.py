@@ -1,5 +1,5 @@
 """Known, still-open upstream bugs in OpenWrt's userspace services (dnsmasq,
-firewall4, wireguard-tools), reproduced on any device, QEMU included.
+firewall4, wireguard-tools, map), reproduced on any device, QEMU included.
 
 Each test is marked xfail (not strict) with the upstream issue in its
 reason: the CI documents the bug while it is open and shows XPASS once
@@ -165,3 +165,83 @@ def test_wireguard_hex_mtu_and_port_name(wireguard, record_property):
         assert port == ["1194"], f"listen_port openvpn gave {port} ({services})"
     finally:
         shell.run("uci -q delete network.kitest; uci commit network; reload_config")
+
+
+@pytest.fixture
+def map_t(shell_command):
+    """The MAP proto handler and the nat46 module, installed from the feeds if
+    the image lacks them (skips the test if that fails, e.g. without a WAN
+    uplink). netifd reads its proto handlers only at start, so it is
+    restarted after an install."""
+    installed = shell_command.run("apk info -e map kmod-nat46")[2] == 0
+    if not installed:
+        out, _, rc = shell_command.run(
+            "apk update >/dev/null 2>&1; apk add map kmod-nat46 2>&1", timeout=300
+        )
+        if rc != 0:
+            pytest.skip("cannot install map, kmod-nat46:\n" + "\n".join(out[-8:]))
+        shell_command.run(
+            "/etc/init.d/network restart; ubus -t 30 wait_for network.interface.lan",
+            timeout=90,
+        )
+    yield shell_command
+    if not installed:
+        shell_command.run("apk del map kmod-nat46")
+
+
+@pytest.mark.xfail(
+    reason="openwrt/openwrt#25192: map.sh ignores option mtu for MAP-T, the "
+    "nat46 device keeps mtu 16384",
+    strict=False,
+)
+def test_map_t_applies_mtu(map_t, record_property):
+    """A MAP-T interface gets the MTU set in its `mtu` option. If it fails,
+    the nat46 device stays at 16384: full-size IPv4 packets grow by 20 bytes
+    in translation and are dropped on a 1500-byte WAN, and since no
+    "fragmentation needed" is ever sent back, bulk transfers stall.
+
+    Known issue: openwrt/openwrt#25192
+
+    map.sh passes `mtu` to the ip6tnl device of map-e/lw4o6 only; the map-t
+    branch configures nat46 through /proc and never sets the MTU. Static
+    setup, no ISP needed: the rule is RFC 7597 appendix A example 1, the
+    tunlink is a static interface on an empty bridge whose ip6prefix the
+    rule matches (mapcalc takes it as the delegated prefix), with a default
+    route (map.sh depends on the route to :: through the tunlink).
+    """
+    shell = map_t
+    try:
+        # several short commands: the serial console drops long lines
+        for section, options in (
+            ("kitest_br", "type=bridge name=br-kitest bridge_empty=1"),
+            ("kitest6", "device=br-kitest proto=static ip6gw=2001:db8:12:3400::fe"),
+            ("kitest6", "metric=1024"),
+            ("kitest", "proto=map maptype=map-t ipaddr=192.0.2.0 ip4prefixlen=24"),
+            ("kitest", "ip6prefix=2001:db8:: ip6prefixlen=40 ealen=16 psidlen=8"),
+            ("kitest", "offset=6 peeraddr=2001:db8:ffff::/64 tunlink=kitest6"),
+            ("kitest", "mtu=1480"),
+        ):
+            kind = "device" if section.endswith("_br") else "interface"
+            sets = [f"{section}={kind}"] + [f"{section}.{o}" for o in options.split()]
+            shell.run_check(" && ".join(f"uci set network.{o}" for o in sets))
+        shell.run_check(
+            "uci add_list network.kitest6.ip6addr=2001:db8:12:3400::1/64 && "
+            "uci add_list network.kitest6.ip6prefix=2001:db8:12:3400::/56 && "
+            "uci commit network && reload_config"
+        )
+        up = wait_up(shell, "kitest", timeout=60)
+        status = shell.run("ifstatus kitest")[0]
+        rules = shell.run("cat /tmp/map-kitest.rules")[0]
+        mtu = shell.run("cat /sys/class/net/map-kitest/mtu")[0]
+        record_property("ifstatus", "\n".join(status))
+        record_property("map_rules", "\n".join(rules))
+        record_property("mtu", "\n".join(mtu))
+        assert up, "MAP-T interface kitest did not come up:\n" + "\n".join(status)
+        assert mtu == ["1480"], f"option mtu 1480 gave map-kitest mtu {mtu}"
+    finally:
+        shell.run(
+            "uci -q delete network.kitest; uci -q delete network.kitest6; "
+            "uci -q delete network.kitest_br; uci commit network; reload_config; "
+            "sleep 3; [ -d /sys/class/net/map-kitest ] && "
+            "echo del map-kitest > /proc/net/nat46/control"
+        )
