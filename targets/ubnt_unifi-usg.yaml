@@ -32,6 +32,11 @@ targets:
         init_commands:
           # octeth0 is the WAN port; the lab's TFTP server is on LAN 1 (eth1)
           - setenv ethact octeth1
+          # Force the octeth1 link up before TFTP: the octeon RGMII PHY is not
+          # always done with auto-negotiation when tftpboot fires, so the
+          # transfer dies after one packet with "octeth1: Down (port 1)". ping
+          # brings the link up and retries until the server answers.
+          - ping $(serverip)
           # the simple parser only expands $(var), not $var
           - tftpboot $(loadaddr) $(bootfile)
         # the initramfs kernel is an ELF with the device tree appended
