@@ -316,6 +316,21 @@ def setup_env(env, pytestconfig):
         else:
             env.config.data["images"]["bios"] = bios
 
+    # labgrid's UBootDriver defaults to a 30s timeout both for reaching the
+    # U-Boot prompt (login_timeout) and for the kernel banner (boot_timeout).
+    # That is too tight for several boards and causes flaky "waiting for login"
+    # timeouts, so raise the floor to 60s lab-wide. max() keeps a target that
+    # explicitly asked for more (e.g. wdr4300's boot_timeout: 180).
+    from labgrid.exceptions import NoDriverFoundError
+
+    try:
+        uboot = env.get_target("main").get_driver("UBootDriver", activate=False)
+    except NoDriverFoundError:
+        uboot = None
+    if uboot is not None:
+        uboot.login_timeout = max(uboot.login_timeout, 60)
+        uboot.boot_timeout = max(uboot.boot_timeout, 60)
+
     yield
     if vars_dir:
         shutil.rmtree(vars_dir, ignore_errors=True)
