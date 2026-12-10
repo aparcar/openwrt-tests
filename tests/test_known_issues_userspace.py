@@ -1,6 +1,5 @@
-"""Known, still-open upstream bugs in OpenWrt's userspace services (dnsmasq,
-firewall4, wireguard-tools, map, procd, ucode), reproduced on any device, QEMU
-included.
+"""Known, still-open upstream bugs in OpenWrt's userspace services, reproduced
+on any device, QEMU included.
 
 Each test is marked xfail (not strict) with the upstream issue in its
 reason: the CI documents the bug while it is open and shows XPASS once
