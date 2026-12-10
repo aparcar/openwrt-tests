@@ -370,3 +370,78 @@ def test_rpcd_reload_keeps_fds(ssh_command, request, record_property):
     files = ssh_command.run("ls -l /proc/$(pidof rpcd)/fd | grep -F .uc")[0]
     record_property("rpcd_fds", f"{before} -> {after}")
     assert after <= before + 1, f"rpcd fds {before} -> {after} after 5 reloads: {files}"
+
+
+@pytest.fixture
+def umdns(shell_command):
+    """umdns, the one service shipping a seccomp filter, installed from the
+    release feeds if the image lacks it (skips the test if that fails, e.g.
+    without a WAN uplink, or if the image has no seccomp support)."""
+    installed = shell_command.run("apk info -e umdns")[2] == 0
+    if not installed:
+        out, _, rc = shell_command.run(
+            "apk update >/dev/null 2>&1; apk add umdns 2>&1", timeout=300
+        )
+        if rc != 0:
+            pytest.skip("cannot install umdns:\n" + "\n".join(out[-8:]))
+    if shell_command.run("[ -f /etc/seccomp/umdns.json ]")[2] != 0:
+        pytest.skip("no /etc/seccomp/umdns.json: image without seccomp support")
+    jail = shell_command.run("uci -q get umdns.@umdns[-1].jail")[0]
+    yield shell_command
+    if installed:
+        value = jail[0] if jail else "1"
+        shell_command.run(
+            f"uci set umdns.@umdns[-1].jail={value}; uci commit umdns; "
+            "/etc/init.d/umdns restart"
+        )
+    else:
+        shell_command.run("/etc/init.d/umdns stop; apk del umdns")
+
+
+def umdns_process(shell, jail):
+    """Starts umdns with `option jail` set to `jail` and returns its
+    Seccomp/TracerPid status lines and the command lines of its ancestors."""
+    shell.run_check(
+        f"uci set umdns.@umdns[-1].jail={jail} && uci commit umdns && "
+        "/etc/init.d/umdns restart && ubus -t 10 wait_for umdns && sleep 3"
+    )
+    return shell.run_check(
+        "p=$(pidof umdns | cut -d' ' -f1) && [ -n \"$p\" ] && "
+        "grep -E '^(Seccomp|TracerPid):' /proc/$p/status && "
+        "while p=$(awk '/^PPid:/ {print $2}' /proc/$p/status) && [ \"$p\" -gt 1 ]; "
+        "do echo \"parent: $(tr '\\0' ' ' < /proc/$p/cmdline)\"; done"
+    )
+
+
+@pytest.mark.xfail(
+    reason="openwrt/procd#75: service with seccomp and no jail runs unfiltered "
+    "under seccomp-trace",
+    strict=False,
+)
+def test_procd_seccomp_without_jail(umdns, record_property):
+    """A service with a seccomp filter runs with that filter enforced when
+    its jail is turned off (umdns with `option jail 0`). If it fails, the
+    service runs unfiltered under the syscall tracer, which also writes a
+    trace into /tmp.
+
+    Known issue: openwrt/procd#75
+
+    procd starts a service with a seccomp filter but no jail through
+    /sbin/seccomp-trace, which since it became the profile generator runs
+    it as `ujail -m trace` without the filter. The jailed case (`jail 1`)
+    is the control: it must be filtered too.
+    """
+    shell = umdns
+    jailed = umdns_process(shell, 1)
+    unjailed = umdns_process(shell, 0)
+    record_property("umdns_jail_1", "\n".join(jailed))
+    record_property("umdns_jail_0", "\n".join(unjailed))
+    assert "Seccomp:\t2" in jailed and "TracerPid:\t0" in jailed, (
+        f"jailed umdns not filtered: {jailed}"
+    )
+    assert "Seccomp:\t2" in unjailed and "TracerPid:\t0" in unjailed, (
+        f"umdns with jail 0 not filtered or traced: {unjailed}"
+    )
+    assert not any(
+        "seccomp-trace" in line or "-m trace" in line for line in unjailed
+    ), f"umdns with jail 0 runs under the tracer: {unjailed}"
