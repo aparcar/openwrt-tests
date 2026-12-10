@@ -4,6 +4,7 @@ on any device, QEMU included."""
 import json
 import time
 
+import pytest
 from conftest import ubus_call
 
 
@@ -29,6 +30,9 @@ def test_dnsmasq_survives_reloads(ssh_command, record_property):
     hit the new ujail before it had its signal handlers; procd counted that
     as a crash and stopped respawning after 5.
     """
+    if ssh_command.run("[ -x /usr/sbin/dnsmasq ]")[2] != 0:
+        # DEVICE_TYPE basic (e.g. realtek switches) and nas ship no dnsmasq
+        pytest.skip("no dnsmasq in this image")
     old = ssh_command.run("uci -q get dhcp.lan.leasetime")[0]
     running = []
     try:
