@@ -54,6 +54,12 @@ out, one change at a time: SAE-H2E (`sae_pwe=0`), PMF required
 alone. `test_iphone_joins[*-sae]` and `test_iphone_joins_wpa3_without_h2e`
 are marked xfail (not strict).
 
+Later OpenWrt CI runs (snapshot, December 2026): on brcmfmac (Raspberry
+Pi 3B, 4 and 5) the phone is almost never authorized on the mixed AP; it
+joins on ath10k (SS-W2-AC2600) and mt76 (BPI-R64, Pulse EX400). The cause
+is not known (kata v2g4). `test_iphone_joins[*-sae-mixed]` is marked xfail
+(not strict) on brcmfmac APs only (kata ma9z).
+
 PMF on a mixed AP doesn't prove SAE: a WPA2 client that supports PMF
 negotiates it too. hostapd's debug log shows the AKM: with the radio's
 `log_level` at 1, an SAE client's lines mention `SAE`, a WPA2 one's

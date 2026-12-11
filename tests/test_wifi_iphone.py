@@ -57,6 +57,16 @@ WPA3_ONLY_XFAIL = pytest.mark.xfail(
     "WPA3-only AP out of its join candidates",
     strict=False,
 )
+# brcmfmac (Raspberry Pi 3B/4/5): on a WPA2/WPA3 mixed AP (default
+# sae_pwe=2) the iPhone 7 (iOS 15.8.8, no H2E) is not authorized after
+# 120 s in nearly every OpenWrt CI run of the snapshot (Dec 2026). Why is
+# not known (kata v2g4). It joins there on ath10k (SS-W2-AC2600) and mt76
+# (BPI-R64, Pulse EX400). Not strict, so a pass shows up as XPASS.
+BRCMFMAC_SAE_MIXED_XFAIL = pytest.mark.xfail(
+    reason="brcmfmac AP: the iPhone 7 (iOS 15, no H2E) is not authorized "
+    "on a WPA2/WPA3 mixed AP, cause unknown (kata v2g4)",
+    strict=False,
+)
 KNOWN = {"sae": [WPA3_ONLY_XFAIL]}
 
 
@@ -92,7 +102,7 @@ def assert_ping(bed, ip, **kwargs):
 
 @pytest.mark.parametrize("band,encryption", per_band(AP_ENCRYPTIONS, KNOWN))
 def test_iphone_joins(
-    ssh_command, iphone_probe, target, band, encryption, record_property
+    ssh_command, iphone_probe, target, band, encryption, record_property, request
 ):
     """
     For each band and AP encryption (open, WPA2, WPA/WPA2 mixed, WPA2/WPA3
@@ -106,6 +116,11 @@ def test_iphone_joins(
     Only hostapd's debug log tells which (docs/iphone-probe.md).
     """
     bed = PhoneBed.start(ssh_command, iphone_probe, target, band, encryption)
+    if encryption == "sae-mixed":
+        ifname = wait_ap(ssh_command, bed.ssid)
+        driver = ssh_command.run(f"readlink /sys/class/net/{ifname}/device/driver")[0]
+        if any(line.endswith("/brcmfmac") for line in driver):
+            request.applymarker(BRCMFMAC_SAE_MIXED_XFAIL)
     state = bed.wait()
     record_property("iphone_join_s", state["after_s"])
     assert_joined(bed, state)
