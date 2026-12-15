@@ -1,0 +1,52 @@
+openwrt:
+  name: NETGEAR WAX202
+  target: ramips-mt7621
+  profile: netgear_wax202
+targets:
+  main:
+    features:
+      - wan_port
+      - wifi-2g
+      - wifi-5g
+    resources:
+      RemotePlace:
+        name: !template "$LG_PLACE"
+    drivers:
+      TFTPProviderDriver: {}
+      SerialDriver:
+        txdelay: 0.01
+      power_driver:
+        cls: GpioDigitalOutputDriver
+        name: power_driver
+        bindings:
+          gpio: power
+      DigitalOutputPowerDriver:
+        bindings:
+          output: power_driver
+      # No hush shell (`$?` stays literal), so no exit codes. Autoboot is off
+      # on the lab's board: wait for the banner, send nothing, U-Boot stops
+      # at its prompt by itself
+      SmallUBootDriver:
+        boot_expression: "U-Boot 20\\d+"
+        boot_secret: ""
+        boot_secret_nolf: true
+        prompt: "=> "
+        init_commands:
+          # above the kernel's load address (0x82000000), where the FIT unpacks
+          - tftpboot 0x88000000
+        boot_command: bootm 0x88000000
+      ShellDriver:
+        prompt: 'root@[\w()]+:[^ ]+ '
+        login_prompt: Please press Enter to activate this console.
+        await_login_timeout: 15
+        login_timeout: 120
+        post_login_settle_time: 5
+        username: root
+      UBootTFTPStrategy: {}
+      SSHDriver:
+        connection_timeout: 120.0
+        explicit_scp_mode: True
+images:
+  root: !template $LG_IMAGE
+imports:
+  - ../strategies/tftpstrategy.py

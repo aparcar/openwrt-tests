@@ -1,0 +1,50 @@
+## OpenWrt lab host (Banana Pi, role labgrid_lab_openwrt,
+## docs/openwrt-lab-host.md). /etc/init.d/labgrid-lab hands the serial ports
+## and the GPIOs to group labgrid. Host port lan5 is the host's own uplink.
+labgrid-ansuel2-netgear_wax202:
+  location: ansuel2-lab
+  ## The DUT's WAN port, cabled to the host's lan2: the probe's WAN
+  ## namespace serves it (the host serves no DHCP or RAs there)
+  wan:
+    cls: NetworkInterface
+    ifname: lan2
+  RawSerialPort:
+    port: "/dev/ttyS1"
+    speed: 115200
+  power:
+    cls: SysfsGPIO
+    index: 542 # gpio 30 (sysfs base 512)
+  TFTPProvider:
+    internal: "/srv/tftp/netgear_wax202/"
+    external: "tftp://192.168.101.1/netgear_wax202/"
+  NetworkService:
+    address: 192.168.1.1%lan1
+    username: root
+
+labgrid-ansuel2-linksys_mr7350:
+  location: ansuel2-lab
+  wan:
+    cls: NetworkInterface
+    ifname: lan4
+  RawSerialPort:
+    port: "/dev/ttyS2"
+    speed: 115200
+  power:
+    cls: SysfsGPIO
+    index: 541 # gpio 29 (sysfs base 512)
+  TFTPProvider:
+    internal: "/srv/tftp/linksys_mr7350/"
+    external: "tftp://192.168.102.1/linksys_mr7350/"
+  NetworkService:
+    address: 192.168.1.1%lan3
+    username: root
+
+## labgrid-probe on this host (contrib/labgrid-probe/install-probe.sh local
+## --parent lan1 --parent lan2 --parent lan3 --parent lan4): its own place,
+## tagged role=probe; tests control it over HTTP (the probe's uhttpd
+## instance on loopback). Its slots are macvlans on the DUT ports above.
+labgrid-ansuel2-probe:
+  NetworkService:
+    address: 127.0.0.1
+    port: 8080
+    username: root  ## required by NetworkService, unused
